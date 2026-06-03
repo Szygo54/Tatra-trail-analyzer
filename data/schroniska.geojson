@@ -1,0 +1,1071 @@
+{
+  "type": "FeatureCollection",
+  "generator": "overpass-turbo",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+  "timestamp": "2026-06-03T18:35:15Z",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/27865088",
+        "addr:city": "Vysoké Tatry",
+        "addr:conscriptionnumber": "14580",
+        "addr:country": "SK",
+        "addr:housenumber": "14580",
+        "addr:place": "Tatranská Lomnica",
+        "addr:postcode": "06201",
+        "building": "hut",
+        "ele": "1304",
+        "name": "Rainerova chata",
+        "name:hu": "Rainer-kunyhó",
+        "opening_hours": "Mo-Fr 09:00-15:30; Sa,Su 09:00-16:00",
+        "ref:minvskaddress": "7000028068",
+        "shower": "no",
+        "source:addr": "minvskaddress 2025-01",
+        "tourism": "alpine_hut",
+        "website": "https://hiking.dennikn.sk/ar/425/rainerova_chata.html",
+        "wikidata": "Q827301",
+        "wikipedia": "sk:Rainerova chata",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.2186435,
+          49.1668742
+        ]
+      },
+      "id": "way/27865088"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/27918182",
+        "addr:city": "Štrba",
+        "addr:conscriptionnumber": "4097",
+        "addr:country": "SK",
+        "addr:housenumber": "4097/45",
+        "addr:postcode": "05985",
+        "addr:street": "K vodopádom",
+        "addr:streetnumber": "45",
+        "addr:suburb": "Štrbské Pleso",
+        "building": "yes",
+        "building:levels": "1",
+        "name": "Chata pod Soliskom",
+        "name:hu": "Szoliszkó-menedékház",
+        "official_name": "Solisko",
+        "ref:minvskaddress": "6707050372",
+        "source": "kapor2",
+        "source:addr": "minvskaddress 2021-10",
+        "source:official_name": "skgeodesy.sk",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/757/chata_pod_soliskom.html",
+        "website": "https://www.chatasolisko.sk/",
+        "wikidata": "Q112017366",
+        "wikipedia": "hu:Szoliszkó menedékház",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.0405434,
+          49.1443424
+        ]
+      },
+      "id": "way/27918182"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/33859958",
+        "addr:city": "Vysoké Tatry",
+        "addr:conscriptionnumber": "14447",
+        "addr:country": "SK",
+        "addr:housenumber": "14447",
+        "addr:place": "Tatranská Lomnica",
+        "addr:postcode": "06201",
+        "building": "yes",
+        "ele": "2015",
+        "name": "Téryho chata",
+        "name:cs": "Téryho chata",
+        "name:de": "Tery-Hütte",
+        "name:en": "Téry Hut",
+        "name:hu": "Téry-menedékház",
+        "name:pl": "Schronisko Téryego",
+        "ref:minvskaddress": "6707054013",
+        "source:addr": "minvskaddress 2025-01",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/334/teryho_chata.html",
+        "website": "https://www.teryhochata.sk/",
+        "wikidata": "Q843100",
+        "wikipedia": "sk:Téryho chata",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.1989466,
+          49.1900473
+        ]
+      },
+      "id": "way/33859958"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/33859960",
+        "addr:city": "Vysoké Tatry",
+        "addr:conscriptionnumber": "14445",
+        "addr:country": "SK",
+        "addr:housenumber": "14445",
+        "addr:place": "Tatranská Lomnica",
+        "addr:postcode": "05960",
+        "building": "yes",
+        "building:levels": "1",
+        "ele": "1548",
+        "name": "Chata pri Zelenom plese",
+        "name:de": "Grünseehütte",
+        "name:hu": "Zöld-tavi menedékház",
+        "name:pl": "Schronisko nad Zielonym Stawem",
+        "official_name": "Brnčalova chata",
+        "operator": "KST",
+        "phone": "+421 901767420",
+        "ref:minvskaddress": "6707053991",
+        "roof:levels": "1",
+        "roof:shape": "gabled",
+        "source": "kapor2",
+        "source:addr": "minvskaddress 2025-01",
+        "source:official_name": "skgeodesy.sk",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/207/chata_pri_zelenom_plese_brncalka.html",
+        "website": "https://chataprizelenomplese.sk/",
+        "wikidata": "Q584037",
+        "wikipedia": "sk:Chata pri Zelenom plese",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.2210763,
+          49.2101352
+        ]
+      },
+      "id": "way/33859960"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/33863872",
+        "addr:city": "Vysoké Tatry",
+        "addr:conscriptionnumber": "24069",
+        "addr:country": "SK",
+        "addr:housenumber": "24069",
+        "addr:place": "Štrbské Pleso",
+        "addr:postcode": "05985",
+        "alt_name": "Chata pri Popradskom plese",
+        "alt_name:pl": "Chatą kpt. Moravku",
+        "building": "hotel",
+        "building:levels": "2",
+        "building:material": "wood",
+        "ele": "1494",
+        "email": "recepcia@popradskepleso.sk",
+        "internet_access": "wlan",
+        "name": "Horský hotel Popradské pleso",
+        "name:hu": "Poprádi-tavi Hegyi Szálló",
+        "name:pl": "Schronisko nad Popradzkim Stawem",
+        "old_name": "Chata kpt. Morávku",
+        "phone": "+421 908 761 403",
+        "ref:minvskaddress": "22767921",
+        "roof:levels": "3",
+        "roof:material": "wood",
+        "roof:shape": "gabled",
+        "source:addr": "minvskaddress 2024-09",
+        "stars": "1",
+        "tourism": "alpine_hut",
+        "website": "https://www.popradskepleso.sk/",
+        "wikidata": "Q836641",
+        "wikipedia": "sk:Chata pri Popradskom plese",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.0799081,
+          49.155013
+        ]
+      },
+      "id": "way/33863872"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/33869432",
+        "addr:city": "Vysoké Tatry",
+        "addr:conscriptionnumber": "14448",
+        "addr:country": "SK",
+        "addr:housenumber": "14448",
+        "addr:place": "Tatranská Lomnica",
+        "addr:postcode": "06201",
+        "building": "yes",
+        "ele": "1475",
+        "internet_access": "wlan",
+        "name": "Zamkovského chata",
+        "name:hu": "Zamkovszky menedékház",
+        "official_name": "Nálepkova chata",
+        "opening_hours": "Mo-Su 07:00-23:00",
+        "operator": "KST",
+        "ref:minvskaddress": "6707054024",
+        "rooms": "11",
+        "source": "kapor2",
+        "source:addr": "minvskaddress 2025-01",
+        "source:official_name": "skgeodesy.sk",
+        "stars": "1",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/507/zamkovskeho_chata.html",
+        "website": "https://www.zamka.sk/",
+        "wheelchair": "no",
+        "wikidata": "Q1414193",
+        "wikipedia": "sk:Zamkovského chata",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.2197165,
+          49.1739923
+        ]
+      },
+      "id": "way/33869432"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/50492926",
+        "addr:city": "Vysoké Tatry",
+        "addr:conscriptionnumber": "14577",
+        "addr:country": "SK",
+        "addr:housenumber": "14577",
+        "addr:place": "Tatranská Lomnica",
+        "addr:postbox": "P.O. BOX 42",
+        "addr:postcode": "05960",
+        "building": "hut",
+        "building:levels": "1",
+        "building:material": "stone",
+        "ele": "1725",
+        "email": "info@skalnatachata.sk",
+        "internet_access": "wlan",
+        "name": "Skalnatá chata",
+        "name:de": "Steinbachseehütte",
+        "name:hu": "Köpatakitavi mendékház",
+        "name:pl": "Łomnickie Schronisko",
+        "phone": "+421904890298",
+        "ref:minvskaddress": "7000024449",
+        "roof:shape": "flat",
+        "source:addr": "minvskaddress 2025-01",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/442/skalnata_chata.html",
+        "website": "https://www.skalnatachata.sk/",
+        "wheelchair": "no",
+        "wikidata": "Q751617",
+        "wikipedia": "sk:Skalnatá chata",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.2335511,
+          49.1862357
+        ]
+      },
+      "id": "way/50492926"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/59241947",
+        "addr:city": "Zuberec",
+        "addr:conscriptionnumber": "703",
+        "addr:country": "SK",
+        "addr:housenumber": "703",
+        "addr:place": "Zuberec",
+        "addr:postcode": "02732",
+        "amenity": "restaurant",
+        "building": "commercial",
+        "contact:email": "tatliacka@tatliacka.sk",
+        "ele": "1393",
+        "name": "Ťatliakova chata",
+        "opening_hours": "Jun 15-Sep 30 Mo-Su 07:00-22:00",
+        "phone": "+421 905 973 201",
+        "ref:minvskaddress": "7100716403",
+        "source:addr": "minvskaddress 2023-12",
+        "tourism": "alpine_hut",
+        "website": "https://tatliacka.sk/",
+        "wikidata": "Q9181674",
+        "wikipedia": "sk:Ťatliakova chata",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.7474344,
+          49.2137084
+        ]
+      },
+      "id": "way/59241947"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/64888292",
+        "addr:city": "Vysoké Tatry",
+        "addr:conscriptionnumber": "14446",
+        "addr:country": "SK",
+        "addr:housenumber": "14446",
+        "addr:place": "Tatranská Lomnica",
+        "addr:postcode": "06201",
+        "building": "yes",
+        "ele": "1960",
+        "email": "rezervacie@zbojnickachata.sk",
+        "name": "Zbojnícka chata",
+        "name:cs": "Zbojnícká chata",
+        "name:hu": "Hosszú-tavi menedékház",
+        "name:pl": "Schronisko Zbójnickie",
+        "opening_hours": "24/7",
+        "phone": "+421 0903 638 000",
+        "ref:minvskaddress": "6707054002",
+        "source": "kapor2",
+        "source:addr": "minvskaddress 2025-01",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/265/zbojnicka_chata.html",
+        "website": "https://zbojnickachata.sk",
+        "wikidata": "Q72767",
+        "wikipedia": "sk:Zbojnícka chata",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.1673952,
+          49.1766085
+        ]
+      },
+      "id": "way/64888292"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/79961857",
+        "addr:city": "Bobrovec",
+        "addr:conscriptionnumber": "959",
+        "addr:country": "SK",
+        "addr:housenumber": "959",
+        "addr:place": "Bobrovec",
+        "building": "yes",
+        "building:material": "wood",
+        "elevation": "1420 m n.m.",
+        "email": "dikantj@gmail.com",
+        "import": "budovy201004drev",
+        "name": "Chata Pod Náružím - Červenec",
+        "phone": "+421 911 163 670",
+        "source": "kapor2",
+        "source:conscriptionnumber": "kapor2",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/34/chata_pod_naruzim_cervenec.html",
+        "website": "https://www.chatacervenec.sk/",
+        "wikidata": "Q9189223",
+        "wikipedia": "pl:Chata Czerwieniec",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.6403515,
+          49.1834722
+        ]
+      },
+      "id": "way/79961857"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/181561885",
+        "addr:city": "Zuberec",
+        "addr:conscriptionnumber": "375",
+        "addr:country": "SK",
+        "addr:housenumber": "375",
+        "addr:place": "Zuberec",
+        "addr:postcode": "02732",
+        "amenity": "restaurant",
+        "building": "yes",
+        "name": "Chata Zverovka",
+        "ref:minvskaddress": "35212452",
+        "source": "kapor2",
+        "source:addr": "minvskaddress 2023-12",
+        "tourism": "alpine_hut",
+        "website": "https://www.chatazverovka.sk/",
+        "wikidata": "Q9334466",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.7106683,
+          49.248475
+        ]
+      },
+      "id": "way/181561885"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/184188834",
+        "addr:city": "Zakopane",
+        "addr:city:simc": "0963773",
+        "addr:housenumber": "4",
+        "addr:postcode": "34-500",
+        "addr:street": "Droga Brata Alberta",
+        "building": "yes",
+        "building:levels": "1",
+        "building:levels:underground": "1",
+        "fee": "yes",
+        "name": "Schronisko PTTK Hala Kondratowa",
+        "owner": "Polskie Towarzystwo Turystyczno-Krajoznawcze",
+        "roof:levels": "1",
+        "roof:shape": "gabled",
+        "source:addr": "gugik.gov.pl",
+        "tourism": "alpine_hut",
+        "website": "https://www.halakondratowa.pl/",
+        "wikidata": "Q9334393",
+        "wikipedia": "pl:Schronisko PTTK na Hali Kondratowej",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.9516824,
+          49.249882
+        ]
+      },
+      "id": "way/184188834"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/233537021",
+        "beds": "10",
+        "building": "yes",
+        "ele": "1185",
+        "internet_access": "no",
+        "name": "Koliba pod Pustým",
+        "operator": "Urbariát Liptovská Kokava",
+        "rooms": "2",
+        "smoking": "no",
+        "tourism": "wilderness_hut",
+        "website": "https://hiking.dennikn.sk/ar/116/koliba_pod_pustym.html",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.7730303,
+          49.1791198
+        ]
+      },
+      "id": "way/233537021"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/241024507",
+        "addr:city": "Kościelisko",
+        "addr:city:simc": "0468447",
+        "addr:housenumber": "7",
+        "addr:postcode": "34-511",
+        "addr:street": "Dolina Kościeliska",
+        "building": "yes",
+        "email": "halaornak@op.pl",
+        "facebook": "https://www.facebook.com/Schronisko-Górskie-PTTK-na-Hali-Ornak-211602602240172/",
+        "mobile": "+48695530813",
+        "name": "Schronisko PTTK na Hali Ornak",
+        "name:de": "Ornak-Hütte",
+        "owner": "Polskie Towarzystwo Turystyczno-Krajoznawcze",
+        "phone": "+48 18 207 05 20",
+        "source:addr": "gugik.gov.pl",
+        "tourism": "alpine_hut",
+        "website": "https://www.schronisko-ornak.pl/",
+        "wikidata": "Q9334397",
+        "wikipedia": "pl:Schronisko PTTK na Hali Ornak",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.8587085,
+          49.2291763
+        ]
+      },
+      "id": "way/241024507"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/250746663",
+        "beds": "67",
+        "building": "yes",
+        "ele": "1670",
+        "material": "stone",
+        "name": "Schronisko PTTK w Dolinie Pięciu Stawów Polskich",
+        "owner": "Polskie Towarzystwo Turystyczno-Krajoznawcze",
+        "power_supply": "yes",
+        "reservation": "recommended",
+        "roof:material": "wood",
+        "rooms": "13",
+        "start_date": "1954",
+        "tourism": "alpine_hut",
+        "website": "https://www.piecstawow.pl/",
+        "wikidata": "Q9334421",
+        "wikipedia": "pl:Schronisko PTTK w Dolinie Pięciu Stawów Polskich",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.0487403,
+          49.213641
+        ]
+      },
+      "id": "way/250746663"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/253824570",
+        "alt_name": "Schronisko w Starej Roztoce",
+        "building": "yes",
+        "loc_name": "Schronisko Roztockie",
+        "name": "Schronisko PTTK w Dolinie Roztoki",
+        "name:de": "Roztokahütte",
+        "name:hu": "Roztoka-menedékház",
+        "name:pl": "Schronisko PTTK w Dolinie Roztoki",
+        "name:sk": "Roztocká chalupa",
+        "official_name": "Schronisko PTTK im. Wincentego Pola w Dolinie Roztoki",
+        "owner": "Polskie Towarzystwo Turystyczno-Krajoznawcze",
+        "short_name": "Schronisko Roztoka",
+        "source:geometry": "geoportal.gov.pl:ortofoto",
+        "source:name": "wikipedia",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/2845/schronisko_w_dolinie_roztoki.html",
+        "website": "https://www.schroniskoroztoka.com.pl/",
+        "wikidata": "Q9334423",
+        "wikipedia": "pl:Schronisko PTTK w Dolinie Roztoki",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.0956768,
+          49.2337198
+        ]
+      },
+      "id": "way/253824570"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/300719423",
+        "addr:city": "Zakopane",
+        "addr:postcode": "34-500",
+        "alt_name": "Morskie Oko",
+        "building": "yes",
+        "elevation": "1410",
+        "heritage": "2",
+        "heritage:operator": "nid",
+        "historic": "building",
+        "image": "https://commons.wikimedia.org/wiki/File:Schronisko_morskie_oko.jpg",
+        "name": "Schronisko PTTK Morskie Oko",
+        "name:de": "Meeraughütte",
+        "name:hu": "Halas-tavi menedékház",
+        "name:lt": "Kalnų namelis",
+        "owner": "Polskie Towarzystwo Turystyczno-Krajoznawcze",
+        "phone": "+48 18 207 76 09",
+        "ref:nid": "210/76",
+        "start_date": "1908",
+        "teryt:simc": "0418432",
+        "tourism": "alpine_hut",
+        "website": "https://schroniskomorskieoko.pl/",
+        "wikidata": "Q3475532",
+        "wikipedia": "pl:Schronisko PTTK nad Morskim Okiem",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.0712602,
+          49.2014275
+        ]
+      },
+      "id": "way/300719423"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/300719425",
+        "building": "yes",
+        "heritage": "2",
+        "heritage:operator": "nid",
+        "historic": "building",
+        "name": "Stare Schronisko PTTK Morskie Oko",
+        "owner": "Polskie Towarzystwo Turystyczno-Krajoznawcze",
+        "ref:nid": "211/76",
+        "tourism": "alpine_hut",
+        "website": "https://schroniskomorskieoko.pl/",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.0707967,
+          49.2020454
+        ]
+      },
+      "id": "way/300719425"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/301993072",
+        "addr:city": "Vysoké Tatry",
+        "addr:conscriptionnumber": "14014",
+        "addr:country": "SK",
+        "addr:housenumber": "14014",
+        "addr:place": "Tatranská Lomnica",
+        "addr:postcode": "06201",
+        "building": "commercial",
+        "building:levels": "2",
+        "building:material": "wood",
+        "ele": "1255",
+        "email": "info@bilikovachata.sk",
+        "name": "Bilíkova chata",
+        "name:hu": "Bilík-menedékház",
+        "opening_hours": "Mo-Su 07:00-20:00",
+        "operator": "ROJAX GASTRO, s.r.o.",
+        "phone": "+421 949 579 777",
+        "ref:ico": "54335655",
+        "ref:minvskaddress": "22934813",
+        "ref:vatin": "SK2121654095",
+        "roof:levels": "1",
+        "roof:material": "metal",
+        "source": "kapor2",
+        "source:addr": "minvskaddress 2024-01",
+        "tourism": "alpine_hut",
+        "website": "https://bilikovachata.sk/",
+        "wikidata": "Q803794",
+        "wikipedia": "sk:Bilíkova chata",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.2243597,
+          49.1600485
+        ]
+      },
+      "id": "way/301993072"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/303740443",
+        "addr:city:simc": "0468884",
+        "addr:housenumber": "309",
+        "addr:place": "Witów",
+        "addr:postcode": "34-512",
+        "building": "yes",
+        "facebook": "https://www.facebook.com/schroniskoChocholowska/",
+        "mobile": "+48 660 144 510",
+        "name": "Schronisko PTTK na Polanie Chochołowskiej",
+        "owner": "Polskie Towarzystwo Turystyczno-Krajoznawcze",
+        "phone": "+48182070510",
+        "source": "Geoportal 2 Ortofotomapa, GPS 2014.09 (OSM Tracker)",
+        "source:addr": "gugik.gov.pl",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/1514/schronisko_na_polanie_chocholowskiej.html",
+        "website": "http://chocholowska.com/",
+        "wikidata": "Q9334408",
+        "wikipedia": "pl:Schronisko PTTK na Polanie Chochołowskiej",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.7877591,
+          49.2363469
+        ]
+      },
+      "id": "way/303740443"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/347519068",
+        "addr:city": "Brzegi",
+        "addr:city:simc": "0418366",
+        "addr:housenumber": "20",
+        "addr:postcode": "34-532",
+        "addr:street": "Głodówka",
+        "bbq": "yes",
+        "beds": "98",
+        "building": "hotel",
+        "ele": "1120",
+        "email": "biuro@glodowka.com.pl",
+        "internet_access": "wlan",
+        "internet_access:fee": "no",
+        "name": "Schronisko Głodówka",
+        "operator": "ZHP",
+        "phone": "+48 18 2077188",
+        "power_supply": "yes",
+        "reservation": "recommended",
+        "roof:shape": "pyramidal",
+        "rooms": "20",
+        "shower": "yes",
+        "smoking": "outside",
+        "source:addr": "gugik.gov.pl",
+        "tourism": "alpine_hut",
+        "website": "https://glodowka.com.pl/",
+        "wikidata": "Q9334360",
+        "wikipedia": "pl:Schronisko Górskie ZHP „Głodówka”",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.1167627,
+          49.3020524
+        ]
+      },
+      "id": "way/347519068"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/358407058",
+        "addr:city": "Zakopane",
+        "addr:city:simc": "0963773",
+        "addr:housenumber": "1",
+        "addr:postcode": "34-500",
+        "addr:street": "Hala Gąsienicowa",
+        "addr:street:sym_ul": "29040",
+        "building": "yes",
+        "capacity": "110",
+        "ele": "1500",
+        "internet_access": "wlan",
+        "name": "Murowaniec",
+        "name:hu": "Murowaniec menedékház",
+        "owner": "Polskie Towarzystwo Turystyczno-Krajoznawcze",
+        "payment:maestro": "yes",
+        "payment:mastercard": "yes",
+        "payment:visa": "yes",
+        "payment:visa_debit": "yes",
+        "shower": "yes",
+        "source": "survey",
+        "source:addr": "mzakopane.e-mapa.net",
+        "tourism": "alpine_hut",
+        "website": "https://murowaniec.com",
+        "wikidata": "Q9334426",
+        "wikipedia": "pl:Schronisko PTTK „Murowaniec”",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.0071598,
+          49.2434181
+        ]
+      },
+      "id": "way/358407058"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/360934553",
+        "addr:city": "Vysoké Tatry",
+        "addr:conscriptionnumber": "24096",
+        "addr:country": "SK",
+        "addr:housenumber": "24096",
+        "addr:place": "Štrbské Pleso",
+        "addr:postcode": "05985",
+        "alt_name:hu": "Hunfalvy-hágó alatti menedékház",
+        "building": "hotel",
+        "ele": "2250",
+        "internet_access": "no",
+        "name": "Chata pod Rysmi",
+        "name:de": "Hütte unter der Meeraugspitze",
+        "name:en": "Chalet under Rysy",
+        "name:hu": "Hunfalvy-völgyi menedékház",
+        "name:pl": "Schronisko pod Wagą",
+        "operator": "KST a IAMES",
+        "ref:minvskaddress": "6707050361",
+        "smoking": "no",
+        "source:addr": "minvskaddress 2024-09",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/2371/chata_pod_rysmi_zrekonstruovana.html",
+        "website": "https://www.chatapodrysmi.com/",
+        "wikidata": "Q747142",
+        "wikipedia": "sk:Chata pod Rysmi",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.0870276,
+          49.1746037
+        ]
+      },
+      "id": "way/360934553"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/435475875",
+        "building": "cabin",
+        "name": "Košariská",
+        "operator": "Združenie vlastníkov pozemkov v Jalovci, 03221, Jalovec, č. 2, SR",
+        "source": "survey, GPS,LIDAR:ÚGKK SR DMR5.0, survey",
+        "tourism": "wilderness_hut",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.672001,
+          49.1765685
+        ]
+      },
+      "id": "way/435475875"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/532879609",
+        "alt_name": "koliba pod Klinovatým",
+        "beds": "5",
+        "building": "cabin",
+        "name": "Koliba Horica",
+        "note": "v prípade núdze možno využiť na prenocovanie",
+        "source": "survey, Ortofotomozaika SR, GPS",
+        "tourism": "wilderness_hut",
+        "website": "https://hiking.dennikn.sk/ar/351/koliba_horica.html",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.7854714,
+          49.1438403
+        ]
+      },
+      "id": "way/532879609"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/562321415",
+        "building": "yes",
+        "building:colour": "brown",
+        "building:levels": "2",
+        "building:material": "wood",
+        "ele": "1290",
+        "name": "Plesnivec",
+        "name:de": "Edelweis Hütte",
+        "name:hu": "Gyopár-menedékház",
+        "name:pl": "Schronisko pod Szarotką",
+        "roof:levels": "1",
+        "shower": "yes",
+        "source": "Bing",
+        "source:name": "skgeodesy.sk",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/198/chata_plesnivec.html",
+        "website": "https://www.chataplesnivec.sk/",
+        "wikidata": "Q9334479",
+        "wikipedia": "sk:Chata Plesnivec",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.2761098,
+          49.224571
+        ]
+      },
+      "id": "way/562321415"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/566288432",
+        "addr:city": "Žiar",
+        "addr:conscriptionnumber": "226",
+        "addr:country": "SK",
+        "addr:housenumber": "226",
+        "addr:place": "Žiar",
+        "addr:postcode": "03205",
+        "building": "yes",
+        "building:levels": "2",
+        "contact:instagram": "https://www.instagram.com/ziarskachata/",
+        "ele": "1325",
+        "email": "ziarskachata@gmail.com",
+        "name": "Žiarska chata",
+        "name:hu": "Zsári menedékház",
+        "operator": "TJ Družba Smrečany-Žiar",
+        "phone": "+421 44 5591525",
+        "ref:minvskaddress": "530401486A",
+        "source": "kapor2",
+        "source:addr": "minvskaddress 2025-01",
+        "start_date": "2006-09",
+        "tourism": "alpine_hut",
+        "url": "https://hiking.dennikn.sk/ar/1137/ziarska_chata_zrekonstruovana.html",
+        "website": "http://www.ziarskachata.com/",
+        "wikidata": "Q738461",
+        "wikipedia": "sk:Žiarska chata",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.7195323,
+          49.1810832
+        ]
+      },
+      "id": "way/566288432"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/693818840",
+        "access": "yes",
+        "building": "barn",
+        "source": "Ortofotomozaika SR, survey, gps",
+        "tourism": "wilderness_hut",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.6344308,
+          49.1773762
+        ]
+      },
+      "id": "way/693818840"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/739759412",
+        "building": "cabin",
+        "name": "Suchý Hrádok",
+        "tourism": "wilderness_hut",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.8450592,
+          49.1420036
+        ]
+      },
+      "id": "way/739759412"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/1167082683",
+        "building": "yes",
+        "name": "Sielnická kolibka",
+        "source": "Ortofotomozaika SR",
+        "tourism": "wilderness_hut",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.6242266,
+          49.2053844
+        ]
+      },
+      "id": "way/1167082683"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "way/1215434041",
+        "amenity": "shelter",
+        "building": "yes",
+        "shelter_type": "basic_hut",
+        "source": "GPS, survey",
+        "tourism": "wilderness_hut",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.851652,
+          49.1384896
+        ]
+      },
+      "id": "way/1215434041"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "node/2958368475",
+        "amenity": "shelter",
+        "material": "wood",
+        "name": "Koliba pod Klinom",
+        "note": "Najvyššie položená ovčiarska koliba v SR",
+        "tourism": "wilderness_hut",
+        "website": "https://hiking.dennikn.sk/ar/114/koliba_pod_klinom.html"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.8162472,
+          49.1853627
+        ]
+      },
+      "id": "node/2958368475"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "node/4033573758",
+        "alt_name": "Casino Apolon;Koliba vo Vrátach",
+        "beds": "6",
+        "name": "Koliba pod Barancom",
+        "tourism": "wilderness_hut"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.739377,
+          49.1523277
+        ]
+      },
+      "id": "node/4033573758"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "@id": "node/9094179653",
+        "tourism": "wilderness_hut"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.1438235,
+          49.2341464
+        ]
+      },
+      "id": "node/9094179653"
+    }
+  ]
+}
