@@ -65,42 +65,83 @@ def build_map(visible_layers: set[str], items: list[dict]) -> Map:
             layout=_visibility(item_id in visible_layers),
         ))
 
-    # tipg - kafle wektorowe MVT z PostGIS
-    tipg_tiles = (
+    # tipg - schroniska
+    tipg_schroniska = (
         f"{settings.public_tipg_url}"
-        "/collections/app.locations/tiles/WebMercatorQuad/{z}/{x}/{y}"
+        "/collections/app.schroniska/tiles/WebMercatorQuad/{z}/{x}/{y}"
     )
-    m.add_source("locations", VectorTileSource(tiles=[tipg_tiles]))
+    m.add_source("schroniska", VectorTileSource(tiles=[tipg_schroniska]))
     m.add_layer(Layer(
         type=LayerType.CIRCLE,
-        id="locations-layer",
-        source="locations",
+        id="schroniska-layer",
+        source="schroniska",
         source_layer="default",
         paint={"circle-color": "#e63946", "circle-radius": 8, "circle-opacity": 0.9},
-        layout=_visibility("locations" in visible_layers),
+        layout=_visibility("schroniska" in visible_layers),
+    ))
+
+    # tipg - szlaki
+    tipg_szlaki = (
+        f"{settings.public_tipg_url}"
+        "/collections/app.szlaki/tiles/WebMercatorQuad/{z}/{x}/{y}"
+    )
+    m.add_source("szlaki", VectorTileSource(tiles=[tipg_szlaki]))
+    m.add_layer(Layer(
+        type=LayerType.LINE,
+        id="szlaki-layer",
+        source="szlaki",
+        source_layer="default",
+        paint={"line-color": "#2a9d8f", "line-width": 2, "line-opacity": 0.8},
+        layout=_visibility("szlaki" in visible_layers),
+    ))
+
+    # tipg - góry
+    tipg_gory = (
+        f"{settings.public_tipg_url}"
+        "/collections/app.gory/tiles/WebMercatorQuad/{z}/{x}/{y}"
+    )
+    m.add_source("gory", VectorTileSource(tiles=[tipg_gory]))
+    m.add_layer(Layer(
+        type=LayerType.CIRCLE,
+        id="gory-layer",
+        source="gory",
+        source_layer="default",
+        paint={"circle-color": "#f4a261", "circle-radius": 6, "circle-opacity": 0.9},
+        layout=_visibility("gory" in visible_layers),
     ))
 
     return m
 
 
 def render_legend(items: list[dict]) -> set[str]:
-    """Renders legend checkboxes and returns the set of visible layer IDs."""
     st.markdown("**Legenda**")
 
     visible: set[str] = set()
 
-    if st.checkbox(
-        "Lokalizacje",
-        value=True,
-        key="layer_locations",
-        help="PostGIS -> tipg (MVT)",
-    ):
-        visible.add("locations")
-
+    if st.checkbox("Schroniska", value=True, key="layer_schroniska"):
+        visible.add("schroniska")
     st.markdown(
         '<div style="display:flex;align-items:center;gap:6px;margin:2px 0 4px 24px">'
         '<div style="width:14px;height:14px;border-radius:50%;background:#e63946"></div>'
-        "<small>PostGIS &rarr; tipg (MVT)</small></div>",
+        "<small>punkty &rarr; tipg (MVT)</small></div>",
+        unsafe_allow_html=True,
+    )
+
+    if st.checkbox("Szlaki", value=True, key="layer_szlaki"):
+        visible.add("szlaki")
+    st.markdown(
+        '<div style="display:flex;align-items:center;gap:6px;margin:2px 0 4px 24px">'
+        '<div style="width:14px;height:3px;background:#2a9d8f"></div>'
+        "<small>linie &rarr; tipg (MVT)</small></div>",
+        unsafe_allow_html=True,
+    )
+
+    if st.checkbox("Góry", value=True, key="layer_gory"):
+        visible.add("gory")
+    st.markdown(
+        '<div style="display:flex;align-items:center;gap:6px;margin:2px 0 4px 24px">'
+        '<div style="width:14px;height:14px;border-radius:50%;background:#f4a261"></div>'
+        "<small>punkty &rarr; tipg (MVT)</small></div>",
         unsafe_allow_html=True,
     )
 
