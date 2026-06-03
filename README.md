@@ -53,8 +53,8 @@ make up
 make ps
 
 # 5. Otworz aplikacje
-# Streamlit:  http://localhost:8501
-# FastAPI:    http://localhost:8000/docs
+# Streamlit:  http://localhost:8505
+# FastAPI:    http://localhost:8005/docs
 # STAC API:   http://localhost:8080
 # TiTiler:    http://localhost:8082/docs
 # tipg:       http://localhost:8083
