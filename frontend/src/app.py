@@ -187,23 +187,19 @@ def render_map_tab() -> None:
 
 
 def render_fastapi_tab() -> None:
-    st.subheader("FastAPI - zapytania przestrzenne do PostGIS")
-    st.markdown(
-        "Backend FastAPI przyjmuje bbox i odpytuje PostGIS funkcja `ST_Within`. "
-        "Ponizej mozesz przetestowac endpoint `GET /locations/within`."
-    )
+    st.header("FastAPI - zapytania przestrzenne do PostGIS")
+    
+    # --- SEKCJA 1: BBOX (Istniejący kod) ---
+    st.subheader("1. Wyszukiwanie w obszarze (BBox)")
+    st.markdown("Backend przyjmuje bbox i odpytuje PostGIS funkcją `ST_Within`.")
 
     col1, col2, col3, col4 = st.columns(4)
-    with col1:
-        minx = st.number_input("Min lon", value=19.85, format="%.4f")
-    with col2:
-        miny = st.number_input("Min lat", value=50.02, format="%.4f")
-    with col3:
-        maxx = st.number_input("Max lon", value=20.10, format="%.4f")
-    with col4:
-        maxy = st.number_input("Max lat", value=50.09, format="%.4f")
+    with col1: minx = st.number_input("Min lon", value=19.85, format="%.4f")
+    with col2: miny = st.number_input("Min lat", value=50.02, format="%.4f")
+    with col3: maxx = st.number_input("Max lon", value=20.10, format="%.4f")
+    with col4: maxy = st.number_input("Max lat", value=50.09, format="%.4f")
 
-    if st.button("Wykonaj zapytanie"):
+    if st.button("Wykonaj zapytanie bbox"):
         try:
             resp = httpx.get(
                 f"{settings.backend_url}/locations/within",
@@ -214,20 +210,39 @@ def render_fastapi_tab() -> None:
             features = data.get("features", [])
             st.success(f"Znaleziono **{len(features)}** lokalizacji w bbox.")
             if features:
-                rows = [
-                    {"id": f["id"], "name": f["properties"]["name"],
-                     "category": f["properties"]["category"]}
-                    for f in features
-                ]
+                rows = [{"id": f["id"], "name": f["properties"]["name"], "category": f["properties"]["category"]} for f in features]
                 st.table(rows)
         except httpx.RequestError as e:
-            st.error(f"Blad polaczenia z backendem: {e}")
+            st.error(f"Błąd połączenia: {e}")
 
-    with st.expander("Wywolany URL"):
-        st.code(
-            f"GET {settings.backend_url}/locations/within"
-            f"?minx={minx}&miny={miny}&maxx={maxx}&maxy={maxy}"
-        )
+    st.divider() # Oddzielenie sekcji linią poziomą
+
+    # --- SEKCJA 2: SCHRONISKA (Nowy kod) ---
+    st.subheader("2. Znajdź najbliższe schroniska")
+    st.markdown("Wybierz punkt na mapie (lon/lat) i promień wyszukiwania.")
+
+    c1, c2, c3 = st.columns(3)
+    lon = c1.number_input("Długość (lon)", value=19.98, format="%.4f")
+    lat = c2.number_input("Szerokość (lat)", value=49.23, format="%.4f")
+    promien = c3.number_input("Promień (m)", value=5000, step=100)
+
+    if st.button("Szukaj schronisk"):
+        try:
+            resp = httpx.get(
+                f"{settings.backend_url}/locations/schroniska_w_poblizu",
+                params={"lon": lon, "lat": lat, "promien": promien},
+                timeout=5,
+            )
+            data = resp.json()
+            schroniska = data.get("schroniska", [])
+            
+            if schroniska:
+                st.success(f"Znaleziono {len(schroniska)} schronisk w promieniu {promien}m:")
+                st.table(schroniska)
+            else:
+                st.warning("Brak schronisk w podanym promieniu.")
+        except httpx.RequestError as e:
+            st.error(f"Błąd połączenia z backendem: {e}")
 
 
 # --- Tab: TiTiler --------------------------------------------------------------
