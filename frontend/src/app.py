@@ -10,7 +10,7 @@ from maplibre.streamlit import st_maplibre
 
 from config import settings
 
-KRAKOW_CENTER = [19.94, 50.06]
+TATRY_CENTER = [19.98, 49.23]
 CARTO_POSITRON = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
 
 
@@ -43,27 +43,43 @@ def _visibility(visible: bool) -> dict:
 
 
 def build_map(visible_layers: set[str], items: list[dict]) -> Map:
-    m = Map(MapOptions(center=KRAKOW_CENTER, zoom=9, style=CARTO_POSITRON))
+    m = Map(MapOptions(center=TATRY_CENTER, zoom=10, style=CARTO_POSITRON))
     m.add_control(NavigationControl())
     m.add_control(ScaleControl())
 
-    # TiTiler - po jednej warstwie rastrowej na kazdy kafel DEM z STAC
+    # TiTiler - dynamiczne ładowanie zasobów rastrowych (hillshade i slope)
     for item in items:
         item_id = item["id"]
-        cog_url = urllib.parse.quote(item["assets"]["visual"]["href"], safe="")
-        titiler_tiles = (
-            f"{settings.public_titiler_url}"
-            f"/cog/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
-            f"?url={cog_url}&colormap_name=terrain&rescale=100,1000"
-        )
-        m.add_source(item_id, RasterTileSource(tiles=[titiler_tiles], tile_size=256))
-        m.add_layer(Layer(
-            type=LayerType.RASTER,
-            id=f"{item_id}-layer",
-            source=item_id,
-            paint={"raster-opacity": 0.7},
-            layout=_visibility(item_id in visible_layers),
-        ))
+        
+        for asset_name, asset_data in item.get("assets", {}).items():
+            if asset_name not in ["hillshade", "slope"]:
+                continue
+
+            layer_id = f"{item_id}-{asset_name}"
+            cog_url = urllib.parse.quote(asset_data["href"], safe="")
+            
+            # POPRAWKA: Różne traktowanie spadków i cieniowania
+            if asset_name == "slope":
+                params = "colormap_name=spectral_r&rescale=0,90"
+            else:
+                # Cieniowanie to 1 kanał, wystarczy rescale, BEZ colormap (to powodowało błąd!)
+                params = "rescale=0,255"
+
+            # POPRAWKA: Wymuszamy format .png na końcu ścieżki
+            titiler_tiles = (
+                f"{settings.public_titiler_url}"
+                f"/cog/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}.png"
+                f"?url={cog_url}&{params}"
+            )
+            
+            m.add_source(layer_id, RasterTileSource(tiles=[titiler_tiles], tile_size=256))
+            m.add_layer(Layer(
+                type=LayerType.RASTER,
+                id=f"{layer_id}-layer",
+                source=layer_id,
+                paint={"raster-opacity": 0.7 if asset_name == "slope" else 0.8},
+                layout=_visibility(layer_id in visible_layers),
+            ))
 
     # tipg - schroniska
     tipg_schroniska = (
@@ -147,26 +163,29 @@ def render_legend(items: list[dict]) -> set[str]:
 
     if items:
         st.markdown("---")
-        st.markdown("**Warstwy rastrowe (COG &rarr; TiTiler):**", unsafe_allow_html=True)
+        st.markdown("**Modele Terenu (COG &rarr; TiTiler):**", unsafe_allow_html=True)
         for item in items:
             item_id = item["id"]
-            desc = item["properties"].get("description", item_id)
-            bbox = item.get("bbox", [])
-            bbox_str = (
-                f"{bbox[0]:.0f}-{bbox[2]:.0f}°E, {bbox[1]:.0f}-{bbox[3]:.0f}°N"
-                if len(bbox) == 4
-                else ""
-            )
-            if st.checkbox(desc, value=True, key=f"layer_{item_id}", help=bbox_str):
-                visible.add(item_id)
-            st.markdown(
-                '<div style="display:flex;align-items:center;gap:6px;margin:-4px 0 4px 24px">'
-                '<div style="width:14px;height:9px;'
-                'background:linear-gradient(to right,#1a5276,#27ae60,#f1c40f,#e74c3c);'
-                'border:1px solid #aaa"></div>'
-                f"<small>{bbox_str}</small></div>",
-                unsafe_allow_html=True,
-            )
+            
+            for asset_name, asset_data in item.get("assets", {}).items():
+                if asset_name not in ["hillshade", "slope"]:
+                    continue
+                    
+                layer_id = f"{item_id}-{asset_name}"
+                title = asset_data.get("title", f"{item_id} ({asset_name})")
+                is_default_on = (asset_name == "hillshade")
+                
+                if st.checkbox(title, value=is_default_on, key=f"layer_{layer_id}"):
+                    visible.add(layer_id)
+                
+                colormap_class = "spectral_grad" if asset_name == "slope" else "greys_grad"
+                st.markdown(
+                    '<div style="display:flex;align-items:center;gap:6px;margin:-4px 0 4px 24px">'
+                    f'<div class="raster-legend {colormap_class}" style="width:14px;height:9px;'
+                    'border:1px solid #aaa"></div>'
+                    f"<small>Raster TiTiler</small></div>",
+                    unsafe_allow_html=True,
+                )
     else:
         st.caption("Brak warstw rastrowych w STAC.")
 
@@ -180,7 +199,7 @@ def render_map_tab() -> None:
     with col2:
         visible_layers = render_legend(items)
     with col1:
-        st_maplibre(build_map(visible_layers, items), height=520)
+        st_maplibre(build_map(visible_layers, items), height=650)
 
 
 # --- Tab: FastAPI --------------------------------------------------------------
@@ -256,12 +275,18 @@ def render_titiler_tab() -> None:
         st.warning("Brak itemow w STAC.")
         return
 
-    item_ids = [item["id"] for item in items]
-    selected_id = st.selectbox("Wybierz kafel DEM", item_ids)
-    item = next(i for i in items if i["id"] == selected_id)
-    cog_url = item["assets"]["visual"]["href"]
-    st.markdown(f"**COG URL:** `{cog_url}`")
+    col_sel1, col_sel2 = st.columns(2)
+    with col_sel1:
+        item_ids = [item["id"] for item in items]
+        selected_id = st.selectbox("Wybierz kafel z STAC", item_ids)
+        item = next(i for i in items if i["id"] == selected_id)
+    
+    with col_sel2:
+        asset_names = list(item.get("assets", {}).keys())
+        selected_asset = st.selectbox("Wybierz zasób rastrowy", asset_names)
 
+    cog_url = urllib.parse.quote(item["assets"][selected_asset]["href"], safe="")
+    
     col1, col2 = st.columns(2)
 
     with col1:
@@ -269,7 +294,7 @@ def render_titiler_tab() -> None:
             try:
                 resp = httpx.get(
                     f"{settings.titiler_url}/cog/info",
-                    params={"url": cog_url},
+                    params={"url": urllib.parse.unquote(cog_url)},
                     timeout=15,
                 )
                 info = resp.json()
@@ -290,7 +315,7 @@ def render_titiler_tab() -> None:
             try:
                 resp = httpx.get(
                     f"{settings.titiler_url}/cog/statistics",
-                    params={"url": cog_url},
+                    params={"url": urllib.parse.unquote(cog_url)},
                     timeout=15,
                 )
                 st.json(resp.json())
@@ -298,12 +323,18 @@ def render_titiler_tab() -> None:
                 st.error(str(e))
 
     st.markdown("---")
-    st.markdown("**Podglad kafla** - TiTiler generuje kafle XYZ na zywo z COG:")
-    tile_url = (
-        f"{settings.public_titiler_url}/cog/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
-        f"?url={urllib.parse.quote(cog_url, safe='')}&colormap_name=terrain&rescale=100,1000"
-    )
-    st.code(tile_url)
+    st.markdown("### Diagnostyka - Sprawdź surowy obraz")
+    
+    if selected_asset == "slope":
+        params = "colormap_name=spectral_r&rescale=0,90"
+    else:
+        params = "rescale=0,255"
+        
+    # Tworzymy bezpośredni link do jednego z kafelków na zoomie 11, który leży w Tatrach
+    test_url = f"{settings.public_titiler_url}/cog/tiles/WebMercatorQuad/11/1138/701.png?url={cog_url}&{params}"
+    
+    st.markdown(f"Jeśli mapa na pierwszej zakładce nadal jest pusta, **kliknij w poniższy link**. Powinien otworzyć się obrazek 256x256 pikseli. Jeśli zamiast obrazka zobaczysz błąd w przeglądarce, skopiuj jego treść – to rozwiąże zagadkę!")
+    st.markdown(f"👉 **[Kliknij tutaj, aby otworzyć przykładowy kafelek]({test_url})**")
 
 
 # --- Tab: STAC -----------------------------------------------------------------
@@ -409,6 +440,16 @@ def render_tipg_tab() -> None:
 def main() -> None:
     st.set_page_config(page_title="Geoinformatics App", layout="wide")
     st.title("Geoinformatics App")
+    st.markdown("""
+<style>
+    .raster-legend.spectral_grad {
+        background:linear-gradient(to right,#d53e4f,#f46d43,#fdae61,#fee08b,#ffffbf,#e6f598,#abdda4,#66c2a5,#3288bd);
+    }
+    .raster-legend.greys_grad {
+        background:linear-gradient(to right,#ccc,#666,#333);
+    }
+</style>
+""", unsafe_allow_html=True)
 
     tabs = st.tabs(["Mapa", "FastAPI", "TiTiler", "STAC", "tipg"])
 
