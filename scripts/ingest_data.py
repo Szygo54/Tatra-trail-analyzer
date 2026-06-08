@@ -144,7 +144,7 @@ class DataIngester:
                     """
                     INSERT INTO app.gory
                         (osm_id, name, name_pl, name_de, ele, prominence,
-                         "natural", wikidata, wikipedia, geom)
+                         natural_type, wikidata, wikipedia, geom) 
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s,
                             ST_SetSRID(ST_MakePoint(%s, %s), 4326))
                     """,
@@ -155,7 +155,7 @@ class DataIngester:
                         p.get("name:de"),
                         self._int(p.get("ele")),
                         self._int(p.get("prominence")),
-                        p.get("natural"),
+                        p.get("natural"),  # To zostaje bez zmian
                         p.get("wikidata"),
                         p.get("wikipedia"),
                         lon, lat,
