@@ -8,7 +8,6 @@ from ..models import Location, LocationCollection
 
 router = APIRouter()
 
-
 def _row_to_location(row) -> Location:
     return Location(
         id=row["id"],
@@ -16,15 +15,14 @@ def _row_to_location(row) -> Location:
         properties={"name": row["name"], "category": row["category"]},
     )
 
-
 @router.get("/", response_model=LocationCollection)
 async def list_locations(db: Database = Depends(get_db)) -> LocationCollection:
+    # Przywrócono Twoją domyślną tabelę app.locations
     rows = await db.fetch("""
         SELECT id, name, category, ST_AsGeoJSON(geom) AS geometry
         FROM app.locations
     """)
     return LocationCollection(features=[_row_to_location(r) for r in rows])
-
 
 @router.get("/within", response_model=LocationCollection)
 async def locations_within_bbox(
@@ -44,6 +42,24 @@ async def locations_within_bbox(
     )
     return LocationCollection(features=[_row_to_location(r) for r in rows])
 
+@router.get("/schroniska_w_poblizu")
+async def schroniska_w_poblizu(
+    lon: float = Query(..., description="Długość geograficzna punktu (np. 20.0)"),
+    lat: float = Query(..., description="Szerokość geograficzna punktu (np. 49.2)"),
+    promien: int = Query(5000, description="Promień wyszukiwania w metrach"),
+    db: Database = Depends(get_db)
+):
+    # Używamy konkretnej tabeli app.schroniska (bez filtrowania po category)
+    rows = await db.fetch(
+        """
+        SELECT name, ROUND(ST_Distance(geom::geography, ST_MakePoint($1, $2)::geography)) as dystans_m
+        FROM app.schroniska
+        WHERE ST_DWithin(geom::geography, ST_MakePoint($1, $2)::geography, $3)
+        ORDER BY dystans_m ASC;
+        """,
+        lon, lat, promien
+    )
+    return {"schroniska": [{"nazwa": r["name"], "dystans_m": r["dystans_m"]} for r in rows]}
 
 @router.get("/{location_id}", response_model=Location)
 async def get_location(location_id: int, db: Database = Depends(get_db)) -> Location:
