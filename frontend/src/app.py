@@ -64,28 +64,58 @@ def build_map(visible_layers: set[str], items: list[dict], search_point: dict = 
             ))
 
     # --- Globalne warstwy wektorowe z tipg ---
-    tipg_schroniska = f"{settings.public_tipg_url}/collections/app.schroniska/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
-    m.add_source("schroniska", VectorTileSource(tiles=[tipg_schroniska]))
-    m.add_layer(Layer(
-        type=LayerType.CIRCLE, id="schroniska-layer", source="schroniska", source_layer="default",
-        paint={"circle-color": "#e63946", "circle-radius": 6, "circle-opacity": 0.8},
-        layout=_visibility("schroniska" in visible_layers),
-    ))
-
+    
+    # 1. NA SAMYM SPODZIE: Szlaki (Linie)
     tipg_szlaki = f"{settings.public_tipg_url}/collections/app.szlaki/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
     m.add_source("szlaki", VectorTileSource(tiles=[tipg_szlaki]))
     m.add_layer(Layer(
-        type=LayerType.LINE, id="szlaki-layer", source="szlaki", source_layer="default",
-        paint={"line-color": "#2a9d8f", "line-width": 2, "line-opacity": 0.7},
+        type=LayerType.LINE, 
+        id="szlaki-layer", 
+        source="szlaki", 
+        source_layer="default",
+        paint={
+            "line-color": "#e63946",      
+            "line-width": 2.5,            
+            "line-dasharray": [3, 2],     
+            "line-opacity": 0.9
+        },
         layout=_visibility("szlaki" in visible_layers),
     ))
 
+    # 2. ŚRODEK: Góry (Kropki)
     tipg_gory = f"{settings.public_tipg_url}/collections/app.gory/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
     m.add_source("gory", VectorTileSource(tiles=[tipg_gory]))
     m.add_layer(Layer(
-        type=LayerType.CIRCLE, id="gory-layer", source="gory", source_layer="default",
-        paint={"circle-color": "#f4a261", "circle-radius": 5, "circle-opacity": 0.8},
+        type=LayerType.CIRCLE, 
+        id="gory-layer", 
+        source="gory", 
+        source_layer="default",
+        paint={
+            "circle-color": "#cf914b",       
+            "circle-radius": 2,              
+            "circle-stroke-width": 1,        
+            "circle-stroke-color": "#1e293b", 
+            "circle-opacity": 0.9
+        },
         layout=_visibility("gory" in visible_layers),
+    ))
+
+    # 3. NA SAMEJ GÓRZE: Schroniska (Główne punkty z obwódką)
+    tipg_schroniska = f"{settings.public_tipg_url}/collections/app.schroniska/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
+    m.add_source("schroniska", VectorTileSource(tiles=[tipg_schroniska]))
+    m.add_layer(Layer(
+        type=LayerType.CIRCLE, 
+        id="schroniska-layer", 
+        source="schroniska", 
+        source_layer="default",
+        paint={
+            "circle-color": "#ffffff",       
+            "circle-radius": 7,              
+            "circle-stroke-width": 2.5,      
+            "circle-stroke-color": "#e63946", 
+            "circle-opacity": 0.95
+        },
+        layout=_visibility("schroniska" in visible_layers),
     ))
 
     # --- DYNAMICZNE WYNIKI ANALIZY PRZESTRZENNEJ ---
