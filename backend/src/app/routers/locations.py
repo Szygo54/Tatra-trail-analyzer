@@ -17,7 +17,6 @@ def _row_to_location(row) -> Location:
 
 @router.get("/", response_model=LocationCollection)
 async def list_locations(db: Database = Depends(get_db)) -> LocationCollection:
-    # Przywrócono Twoją domyślną tabelę app.locations
     rows = await db.fetch("""
         SELECT id, name, category, ST_AsGeoJSON(geom) AS geometry
         FROM app.locations
