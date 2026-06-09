@@ -80,8 +80,7 @@ async def gory_w_poblizu(
         SELECT name, ROUND(ST_Distance(geom::geography, ST_MakePoint($1, $2)::geography)) as dystans_m, ST_AsGeoJSON(geom) AS geometry
         FROM app.gory
         WHERE ST_DWithin(geom::geography, ST_MakePoint($1, $2)::geography, $3)
-        ORDER BY dystans_m ASC
-        LIMIT 10;
+        ORDER BY dystans_m ASC;
         """,
         lon, lat, promien
     )
@@ -107,8 +106,7 @@ async def szlaki_w_poblizu(
         """
         SELECT id, name, ST_AsGeoJSON(geom) AS geometry
         FROM app.szlaki
-        WHERE ST_DWithin(geom::geography, ST_MakePoint($1, $2)::geography, $3)
-        LIMIT 50;
+        WHERE ST_DWithin(geom::geography, ST_MakePoint($1, $2)::geography, $3);
         """,
         lon, lat, promien
     )
