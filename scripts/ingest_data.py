@@ -65,7 +65,7 @@ class DataIngester:
                     name_de     TEXT,
                     ele         INTEGER,
                     prominence  INTEGER,
-                    "natural"   TEXT,
+                    natural_type   TEXT,
                     wikidata    TEXT,
                     wikipedia   TEXT,
                     geom        GEOMETRY(Point, 4326)
@@ -155,7 +155,7 @@ class DataIngester:
                         p.get("name:de"),
                         self._int(p.get("ele")),
                         self._int(p.get("prominence")),
-                        p.get("natural"),  # To zostaje bez zmian
+                        p.get("natural_type"),  
                         p.get("wikidata"),
                         p.get("wikipedia"),
                         lon, lat,
