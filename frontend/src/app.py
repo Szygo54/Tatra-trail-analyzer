@@ -63,28 +63,54 @@ def build_map(visible_layers: set[str], items: list[dict], search_point: dict = 
                 layout=_visibility(layer_id in visible_layers),
             ))
 
-    # --- Globalne warstwy wektorowe z tipg ---
-    tipg_schroniska = f"{settings.public_tipg_url}/collections/app.schroniska/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
-    m.add_source("schroniska", VectorTileSource(tiles=[tipg_schroniska]))
-    m.add_layer(Layer(
-        type=LayerType.CIRCLE, id="schroniska-layer", source="schroniska", source_layer="default",
-        paint={"circle-color": "#e63946", "circle-radius": 6, "circle-opacity": 0.8},
-        layout=_visibility("schroniska" in visible_layers),
-    ))
-
+    # --- Globalne warstwy wektorowe z tipg --
     tipg_szlaki = f"{settings.public_tipg_url}/collections/app.szlaki/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
     m.add_source("szlaki", VectorTileSource(tiles=[tipg_szlaki]))
     m.add_layer(Layer(
-        type=LayerType.LINE, id="szlaki-layer", source="szlaki", source_layer="default",
-        paint={"line-color": "#2a9d8f", "line-width": 2, "line-opacity": 0.7},
+        type=LayerType.LINE, 
+        id="szlaki-layer", 
+        source="szlaki", 
+        source_layer="default",
+        paint={
+            "line-color": "#e63946",      # Czerwony kolor
+            "line-width": 2.5,            # Pogrubiona linia
+            "line-dasharray": [3, 2],     # Przerywana linia (kreska 3, przerwa 2)
+            "line-opacity": 0.9
+        },
         layout=_visibility("szlaki" in visible_layers),
+    ))
+
+    tipg_schroniska = f"{settings.public_tipg_url}/collections/app.schroniska/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
+    m.add_source("schroniska", VectorTileSource(tiles=[tipg_schroniska]))
+    m.add_layer(Layer(
+        type=LayerType.CIRCLE, 
+        id="schroniska-layer", 
+        source="schroniska", 
+        source_layer="default",
+        paint={
+            "circle-color": "#ffffff",       
+            "circle-radius": 7,              
+            "circle-stroke-width": 2.5,      
+            "circle-stroke-color": "#e63946", 
+            "circle-opacity": 0.95
+        },
+        layout=_visibility("schroniska" in visible_layers),
     ))
 
     tipg_gory = f"{settings.public_tipg_url}/collections/app.gory/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
     m.add_source("gory", VectorTileSource(tiles=[tipg_gory]))
     m.add_layer(Layer(
-        type=LayerType.CIRCLE, id="gory-layer", source="gory", source_layer="default",
-        paint={"circle-color": "#f4a261", "circle-radius": 5, "circle-opacity": 0.8},
+        type=LayerType.CIRCLE,
+        id="gory-layer", 
+        source="gory", 
+        source_layer="default",
+        paint={
+            "circle-color": "#d4a56e",       # Estetyczny bursztynowy/ciemnopomarańczowy kolor kropki
+            "circle-radius": 2,              # Zgrabny, mniejszy rozmiar
+            "circle-stroke-width": 1,        # Delikatna obwódka
+            "circle-stroke-color": "#1e293b", # Ciemny kontur, żeby kropka odcinała się od terenu
+            "circle-opacity": 0.9
+        },
         layout=_visibility("gory" in visible_layers),
     ))
 
@@ -136,8 +162,8 @@ def render_legend(items: list[dict]) -> set[str]:
         visible.add("schroniska")
     st.markdown(
         '<div style="display:flex;align-items:center;gap:6px;margin:2px 0 4px 24px">'
-        '<div style="width:14px;height:14px;border-radius:50%;background:#e63946"></div>'
-        "<small>punkty &rarr; tipg (MVT)</small></div>",
+        '<div style="width:12px;height:12px;border-radius:50%;background:#ffffff;border:2.5px solid #e63946"></div>'
+        "<small>punkty (obwódka) &rarr; tipg (MVT)</small></div>",
         unsafe_allow_html=True,
     )
 
@@ -145,7 +171,7 @@ def render_legend(items: list[dict]) -> set[str]:
         visible.add("szlaki")
     st.markdown(
         '<div style="display:flex;align-items:center;gap:6px;margin:2px 0 4px 24px">'
-        '<div style="width:14px;height:3px;background:#2a9d8f"></div>'
+        '<div style="width:16px;height:0px;border-top:3px dashed #e63946"></div>'
         "<small>linie &rarr; tipg (MVT)</small></div>",
         unsafe_allow_html=True,
     )
@@ -154,8 +180,8 @@ def render_legend(items: list[dict]) -> set[str]:
         visible.add("gory")
     st.markdown(
         '<div style="display:flex;align-items:center;gap:6px;margin:2px 0 4px 24px">'
-        '<div style="width:14px;height:14px;border-radius:50%;background:#f4a261"></div>'
-        "<small>punkty &rarr; tipg (MVT)</small></div>",
+        '<div style="width:10px;height:10px;border-radius:50%;background:#d97706;border:1px solid #1e293b"></div>'
+        "<small>kropka szczytu &rarr; tipg (MVT)</small></div>",
         unsafe_allow_html=True,
     )
 
