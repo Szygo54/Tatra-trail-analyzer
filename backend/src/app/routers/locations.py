@@ -49,17 +49,24 @@ async def schroniska_w_poblizu(
     promien: int = Query(5000, description="Promień wyszukiwania w metrach"),
     db: Database = Depends(get_db)
 ):
-    # Używamy konkretnej tabeli app.schroniska (bez filtrowania po category)
     rows = await db.fetch(
         """
-        SELECT name, ROUND(ST_Distance(geom::geography, ST_MakePoint($1, $2)::geography)) as dystans_m
+        SELECT name, ROUND(ST_Distance(geom::geography, ST_MakePoint($1, $2)::geography)) as dystans_m, ST_AsGeoJSON(geom) AS geometry
         FROM app.schroniska
         WHERE ST_DWithin(geom::geography, ST_MakePoint($1, $2)::geography, $3)
         ORDER BY dystans_m ASC;
         """,
         lon, lat, promien
     )
-    return {"schroniska": [{"nazwa": r["name"], "dystans_m": r["dystans_m"]} for r in rows]}
+    features = [
+        {
+            "type": "Feature",
+            "properties": {"name": r["name"], "dystans_m": r["dystans_m"]},
+            "geometry": json.loads(r["geometry"])
+        }
+        for r in rows
+    ]
+    return {"type": "FeatureCollection", "features": features}
 
 @router.get("/gory_w_poblizu")
 async def gory_w_poblizu(
@@ -70,7 +77,7 @@ async def gory_w_poblizu(
 ):
     rows = await db.fetch(
         """
-        SELECT name, ROUND(ST_Distance(geom::geography, ST_MakePoint($1, $2)::geography)) as dystans_m
+        SELECT name, ROUND(ST_Distance(geom::geography, ST_MakePoint($1, $2)::geography)) as dystans_m, ST_AsGeoJSON(geom) AS geometry
         FROM app.gory
         WHERE ST_DWithin(geom::geography, ST_MakePoint($1, $2)::geography, $3)
         ORDER BY dystans_m ASC
@@ -78,7 +85,16 @@ async def gory_w_poblizu(
         """,
         lon, lat, promien
     )
-    return {"gory": [{"nazwa": r["name"], "dystans_m": r["dystans_m"]} for r in rows]}
+    features = [
+        {
+            "type": "Feature",
+            "properties": {"name": r["name"], "dystans_m": r["dystans_m"]},
+            "geometry": json.loads(r["geometry"])
+        }
+        for r in rows
+    ]
+    return {"type": "FeatureCollection", "features": features}
+
 
 @router.get("/szlaki_w_poblizu")
 async def szlaki_w_poblizu(
@@ -96,7 +112,6 @@ async def szlaki_w_poblizu(
         """,
         lon, lat, promien
     )
-    # Zwracamy to jako listę obiektów GeoJSON, żeby frontend łatwo to przetrawił
     features = [
         {
             "type": "Feature",

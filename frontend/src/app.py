@@ -5,7 +5,7 @@ import streamlit as st
 from maplibre import Map, MapOptions
 from maplibre.controls import NavigationControl, ScaleControl
 from maplibre.layer import Layer, LayerType
-from maplibre.sources import RasterTileSource, VectorTileSource
+from maplibre.sources import RasterTileSource, VectorTileSource,GeoJSONSource
 from maplibre.streamlit import st_maplibre
 
 from config import settings
@@ -42,89 +42,87 @@ def _visibility(visible: bool) -> dict:
     return {"visibility": "visible" if visible else "none"}
 
 
-def build_map(visible_layers: set[str], items: list[dict]) -> Map:
+def build_map(visible_layers: set[str], items: list[dict], search_point: dict = None, search_szlaki: list = None, search_schroniska: list = None, search_gory: list = None) -> Map:
     m = Map(MapOptions(center=TATRY_CENTER, zoom=10, style=CARTO_POSITRON))
     m.add_control(NavigationControl())
     m.add_control(ScaleControl())
 
-    # TiTiler - dynamiczne ładowanie zasobów rastrowych (hillshade i slope)
+    # --- Warstwy podkładowe i rastrowe z TiTilera ---
     for item in items:
         item_id = item["id"]
-        
         for asset_name, asset_data in item.get("assets", {}).items():
-            if asset_name not in ["hillshade", "slope"]:
-                continue
-
+            if asset_name not in ["hillshade", "slope"]: continue
             layer_id = f"{item_id}-{asset_name}"
             cog_url = urllib.parse.quote(asset_data["href"], safe="")
-            
-            # POPRAWKA: Różne traktowanie spadków i cieniowania
-            if asset_name == "slope":
-                params = "colormap_name=spectral_r&rescale=0,90"
-            else:
-                # Cieniowanie to 1 kanał, wystarczy rescale, BEZ colormap (to powodowało błąd!)
-                params = "rescale=0,255"
-
-            # POPRAWKA: Wymuszamy format .png na końcu ścieżki
-            titiler_tiles = (
-                f"{settings.public_titiler_url}"
-                f"/cog/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}.png"
-                f"?url={cog_url}&{params}"
-            )
-            
+            params = "colormap_name=spectral_r&rescale=0,90" if asset_name == "slope" else "rescale=0,255"
+            titiler_tiles = f"{settings.public_titiler_url}/cog/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}.png?url={cog_url}&{params}"
             m.add_source(layer_id, RasterTileSource(tiles=[titiler_tiles], tile_size=256))
             m.add_layer(Layer(
-                type=LayerType.RASTER,
-                id=f"{layer_id}-layer",
-                source=layer_id,
+                type=LayerType.RASTER, id=f"{layer_id}-layer", source=layer_id,
                 paint={"raster-opacity": 0.7 if asset_name == "slope" else 0.8},
                 layout=_visibility(layer_id in visible_layers),
             ))
 
-    # tipg - schroniska
-    tipg_schroniska = (
-        f"{settings.public_tipg_url}"
-        "/collections/app.schroniska/tiles/WebMercatorQuad/{z}/{x}/{y}"
-    )
+    # --- Globalne warstwy wektorowe z tipg ---
+    tipg_schroniska = f"{settings.public_tipg_url}/collections/app.schroniska/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
     m.add_source("schroniska", VectorTileSource(tiles=[tipg_schroniska]))
     m.add_layer(Layer(
-        type=LayerType.CIRCLE,
-        id="schroniska-layer",
-        source="schroniska",
-        source_layer="default",
-        paint={"circle-color": "#e63946", "circle-radius": 8, "circle-opacity": 0.9},
+        type=LayerType.CIRCLE, id="schroniska-layer", source="schroniska", source_layer="default",
+        paint={"circle-color": "#e63946", "circle-radius": 6, "circle-opacity": 0.8},
         layout=_visibility("schroniska" in visible_layers),
     ))
 
-    # tipg - szlaki
-    tipg_szlaki = (
-        f"{settings.public_tipg_url}"
-        "/collections/app.szlaki/tiles/WebMercatorQuad/{z}/{x}/{y}"
-    )
+    tipg_szlaki = f"{settings.public_tipg_url}/collections/app.szlaki/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
     m.add_source("szlaki", VectorTileSource(tiles=[tipg_szlaki]))
     m.add_layer(Layer(
-        type=LayerType.LINE,
-        id="szlaki-layer",
-        source="szlaki",
-        source_layer="default",
-        paint={"line-color": "#2a9d8f", "line-width": 2, "line-opacity": 0.8},
+        type=LayerType.LINE, id="szlaki-layer", source="szlaki", source_layer="default",
+        paint={"line-color": "#2a9d8f", "line-width": 2, "line-opacity": 0.7},
         layout=_visibility("szlaki" in visible_layers),
     ))
 
-    # tipg - góry
-    tipg_gory = (
-        f"{settings.public_tipg_url}"
-        "/collections/app.gory/tiles/WebMercatorQuad/{z}/{x}/{y}"
-    )
+    tipg_gory = f"{settings.public_tipg_url}/collections/app.gory/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
     m.add_source("gory", VectorTileSource(tiles=[tipg_gory]))
     m.add_layer(Layer(
-        type=LayerType.CIRCLE,
-        id="gory-layer",
-        source="gory",
-        source_layer="default",
-        paint={"circle-color": "#f4a261", "circle-radius": 6, "circle-opacity": 0.9},
+        type=LayerType.CIRCLE, id="gory-layer", source="gory", source_layer="default",
+        paint={"circle-color": "#f4a261", "circle-radius": 5, "circle-opacity": 0.8},
         layout=_visibility("gory" in visible_layers),
     ))
+
+    # --- DYNAMICZNE WYNIKI ANALIZY PRZESTRZENNEJ ---
+    if search_point:
+        # 1. Środek analizy 
+        m.add_source("search_center", GeoJSONSource(data={
+            "type": "FeatureCollection",
+            "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [search_point["lon"], search_point["lat"]]}}]
+        }))
+        m.add_layer(Layer(
+            type=LayerType.CIRCLE, id="search_center-layer", source="search_center",
+            paint={"circle-color": "#0000FF", "circle-radius": 10, "circle-stroke-width": 2, "circle-stroke-color": "#FFFFFF"},
+        ))
+        
+        # 2. Szlaki w pobliżu
+        if search_szlaki:
+            m.add_source("search_szlaki_res", GeoJSONSource(data={"type": "FeatureCollection", "features": search_szlaki}))
+            m.add_layer(Layer(
+                type=LayerType.LINE, id="search_szlaki-lines", source="search_szlaki_res",
+                paint={"line-color": "#FFFF00", "line-width": 5, "line-opacity": 0.9},
+            ))
+            
+        # 3. Schroniska w pobliżu 
+        if search_schroniska:
+            m.add_source("search_schroniska_res", GeoJSONSource(data={"type": "FeatureCollection", "features": search_schroniska}))
+            m.add_layer(Layer(
+                type=LayerType.CIRCLE, id="search_schroniska-pts", source="search_schroniska_res",
+                paint={"circle-color": "#00FFFF", "circle-radius": 12, "circle-stroke-width": 2, "circle-stroke-color": "#000000"},
+            ))
+            
+        # 4. Góry w pobliżu 
+        if search_gory:
+            m.add_source("search_gory_res", GeoJSONSource(data={"type": "FeatureCollection", "features": search_gory}))
+            m.add_layer(Layer(
+                type=LayerType.CIRCLE, id="search_gory-pts", source="search_gory_res",
+                paint={"circle-color": "#FF00FF", "circle-radius": 10, "circle-stroke-width": 2, "circle-stroke-color": "#000000"},
+            ))
 
     return m
 
@@ -191,16 +189,119 @@ def render_legend(items: list[dict]) -> set[str]:
 
     return visible
 
-
 def render_map_tab() -> None:
-    st.subheader("Mapa")
+    st.subheader("Mapa Interaktywna")
+    
+    # Inicjalizacja zmiennych w session_state
+    if "search_szlaki" not in st.session_state: st.session_state.search_szlaki = None
+    if "search_schroniska" not in st.session_state: st.session_state.search_schroniska = None
+    if "search_gory" not in st.session_state: st.session_state.search_gory = None
+    if "search_active" not in st.session_state: st.session_state.search_active = False
+
+    # Pomocnicza funkcja czyszcząca stany przed nowym wyszukiwaniem pojedynczym
+    def reset_search():
+        st.session_state.search_szlaki = None
+        st.session_state.search_schroniska = None
+        st.session_state.search_gory = None
+
+    with st.expander("Wyszukiwarka Przestrzenna", expanded=True):
+        c1, c2, c3 = st.columns(3)
+        lon = c1.number_input("Długość (lon)", value=19.98, format="%.4f", key="map_lon")
+        lat = c2.number_input("Szerokość (lat)", value=49.23, format="%.4f", key="map_lat")
+        promien = c3.number_input("Promień analizy (m)", value=5000, step=500, key="map_promien")
+        
+        # 4 przyciski w jednym rzędzie
+        b1, b2, b3, b4 = st.columns(4)
+        
+        if b1.button("🏠 Wyszukaj Schroniska"):
+            reset_search()
+            try:
+                with st.spinner("Szukam schronisk..."):
+                    r = httpx.get(f"{settings.backend_url}/locations/schroniska_w_poblizu", params={"lon": lon, "lat": lat, "promien": promien}, timeout=5)
+                    st.session_state.search_schroniska = r.json().get("features", [])
+                    st.session_state.search_active = True
+            except Exception as e:
+                st.error("Błąd połączenia z API")
+
+        if b2.button("⛰️ Wyszukaj Szczyty"):
+            reset_search()
+            try:
+                with st.spinner("Szukam gór..."):
+                    r = httpx.get(f"{settings.backend_url}/locations/gory_w_poblizu", params={"lon": lon, "lat": lat, "promien": promien}, timeout=5)
+                    st.session_state.search_gory = r.json().get("features", [])
+                    st.session_state.search_active = True
+            except Exception as e:
+                st.error("Błąd połączenia z API")
+
+        if b3.button("🥾 Wyszukaj Szlaki"):
+            reset_search()
+            try:
+                with st.spinner("Szukam szlaków..."):
+                    r = httpx.get(f"{settings.backend_url}/locations/szlaki_w_poblizu", params={"lon": lon, "lat": lat, "promien": promien}, timeout=5)
+                    st.session_state.search_szlaki = r.json().get("features", [])
+                    st.session_state.search_active = True
+            except Exception as e:
+                st.error("Błąd połączenia z API")
+
+        if b4.button("Pełna Analiza"):
+            try:
+                with st.spinner("Pełna analiza terenu..."):
+                    r_szlaki = httpx.get(f"{settings.backend_url}/locations/szlaki_w_poblizu", params={"lon": lon, "lat": lat, "promien": promien}, timeout=5)
+                    st.session_state.search_szlaki = r_szlaki.json().get("features", [])
+                    
+                    r_schroniska = httpx.get(f"{settings.backend_url}/locations/schroniska_w_poblizu", params={"lon": lon, "lat": lat, "promien": promien}, timeout=5)
+                    st.session_state.search_schroniska = r_schroniska.json().get("features", [])
+                    
+                    r_gory = httpx.get(f"{settings.backend_url}/locations/gory_w_poblizu", params={"lon": lon, "lat": lat, "promien": promien}, timeout=5)
+                    st.session_state.search_gory = r_gory.json().get("features", [])
+                    
+                    st.session_state.search_active = True
+            except Exception as e:
+                st.error("Błąd połączenia z API")
+
     items = fetch_stac_items("sample-imagery")
     col1, col2 = st.columns([3, 1])
+    
     with col2:
         visible_layers = render_legend(items)
-    with col1:
-        st_maplibre(build_map(visible_layers, items), height=650)
+        
+        if st.session_state.search_active:
+            st.write("---")
+            
+            if st.session_state.search_schroniska is not None:
+                st.markdown("### 🏠 Schroniska")
+                if st.session_state.search_schroniska:
+                    df_schroniska = [{"Nazwa": f["properties"]["name"], "Odległość": f"{f["properties"]["dystans_m"]} m"} for f in st.session_state.search_schroniska]
+                    st.dataframe(df_schroniska, use_container_width=True)
+                else:
+                    st.caption("Brak w podanym promieniu.")
 
+            if st.session_state.search_gory is not None:
+                st.markdown("### ⛰️ Szczyty")
+                if st.session_state.search_gory:
+                    df_gory = [{"Szczyt": f["properties"]["name"], "Odległość": f"{f["properties"]["dystans_m"]} m"} for f in st.session_state.search_gory]
+                    st.dataframe(df_gory, use_container_width=True)
+                else:
+                    st.caption("Brak w podanym promieniu.")
+                    
+            if st.session_state.search_szlaki is not None:
+                st.markdown("### 🥾 Szlaki")
+                if st.session_state.search_szlaki:
+                    st.success(f"Znaleziono odcinków: {len(st.session_state.search_szlaki)}")
+                else:
+                    st.caption("Brak w podanym promieniu.")
+
+    with col1:
+        search_pt = {"lon": lon, "lat": lat} if st.session_state.search_active else None
+        st_maplibre(
+            build_map(
+                visible_layers, items, search_pt, 
+                st.session_state.search_szlaki, 
+                st.session_state.search_schroniska, 
+                st.session_state.search_gory
+            ), 
+            height=650
+        )
 
 # --- Tab: FastAPI --------------------------------------------------------------
 
@@ -240,13 +341,11 @@ def render_fastapi_tab() -> None:
     st.subheader("2. Wyszukiwanie wokół punktu (Schroniska, Góry, Szlaki)")
     st.markdown("Wybierz punkt na mapie (lon/lat), promień wyszukiwania i kliknij czego szukasz.")
 
-    # Jedno wspólne wprowadzanie współrzędnych
     c1, c2, c3 = st.columns(3)
     lon = c1.number_input("Długość (lon)", value=19.98, format="%.4f")
     lat = c2.number_input("Szerokość (lat)", value=49.23, format="%.4f")
     promien = c3.number_input("Promień (m)", value=5000, step=100)
 
-    # Ustawiamy trzy przyciski obok siebie
     btn1, btn2, btn3 = st.columns(3)
 
     # Akcja dla schronisk
