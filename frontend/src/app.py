@@ -59,7 +59,7 @@ def build_map(visible_layers: set[str], items: list[dict], search_point: dict = 
             m.add_source(layer_id, RasterTileSource(tiles=[titiler_tiles], tile_size=256))
             m.add_layer(Layer(
                 type=LayerType.RASTER, id=f"{layer_id}-layer", source=layer_id,
-                paint={"raster-opacity": 0.7 if asset_name == "slope" else 0.8},
+                paint={"raster-opacity": 0.7 if asset_name == "slope" else 0.6},
                 layout=_visibility(layer_id in visible_layers),
             ))
 
