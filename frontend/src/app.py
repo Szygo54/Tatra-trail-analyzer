@@ -5,7 +5,7 @@ import streamlit as st
 from maplibre import Map, MapOptions
 from maplibre.controls import NavigationControl, ScaleControl
 from maplibre.layer import Layer, LayerType
-from maplibre.sources import RasterTileSource, VectorTileSource,GeoJSONSource
+from maplibre.sources import RasterTileSource, VectorTileSource,GeoJSONSource, RasterDEMSource
 from maplibre.streamlit import st_maplibre
 
 from config import settings
@@ -43,11 +43,29 @@ def _visibility(visible: bool) -> dict:
 
 
 def build_map(visible_layers: set[str], items: list[dict], search_point: dict = None, search_szlaki: list = None, search_schroniska: list = None, search_gory: list = None) -> Map:
-    m = Map(MapOptions(center=TATRY_CENTER, zoom=10, style=CARTO_POSITRON))
+    m = Map(
+        MapOptions(
+            center=TATRY_CENTER, 
+            zoom=12, 
+            style=CARTO_POSITRON,
+            pitch=65,       
+            bearing=-20     
+        )
+    )
     m.add_control(NavigationControl())
     m.add_control(ScaleControl())
 
-    # --- Warstwy podkładowe i rastrowe z TiTilera ---
+    # --- TEREN 3D (Zewnętrzny model AWS Terrarium) ---
+    m.add_source(
+        "terrain-3d", 
+        RasterDEMSource(
+            tiles=["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+            encoding="terrarium",
+            tile_size=256
+        )
+    )
+    m.set_terrain("terrain-3d", exaggeration=1.2)
+
     for item in items:
         item_id = item["id"]
         for asset_name, asset_data in item.get("assets", {}).items():
