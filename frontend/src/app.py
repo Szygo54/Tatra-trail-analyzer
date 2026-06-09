@@ -236,16 +236,21 @@ def render_fastapi_tab() -> None:
 
     st.divider() # Oddzielenie sekcji linią poziomą
 
-    # --- SEKCJA 2: SCHRONISKA (Nowy kod) ---
-    st.subheader("2. Znajdź najbliższe schroniska")
-    st.markdown("Wybierz punkt na mapie (lon/lat) i promień wyszukiwania.")
+    # --- SEKCJA 2: WYSZUKIWANIE W PROMIENIU ---
+    st.subheader("2. Wyszukiwanie wokół punktu (Schroniska, Góry, Szlaki)")
+    st.markdown("Wybierz punkt na mapie (lon/lat), promień wyszukiwania i kliknij czego szukasz.")
 
+    # Jedno wspólne wprowadzanie współrzędnych
     c1, c2, c3 = st.columns(3)
     lon = c1.number_input("Długość (lon)", value=19.98, format="%.4f")
     lat = c2.number_input("Szerokość (lat)", value=49.23, format="%.4f")
     promien = c3.number_input("Promień (m)", value=5000, step=100)
 
-    if st.button("Szukaj schronisk"):
+    # Ustawiamy trzy przyciski obok siebie
+    btn1, btn2, btn3 = st.columns(3)
+
+    # Akcja dla schronisk
+    if btn1.button("Szukaj schronisk"):
         try:
             resp = httpx.get(
                 f"{settings.backend_url}/locations/schroniska_w_poblizu",
@@ -260,6 +265,46 @@ def render_fastapi_tab() -> None:
                 st.table(schroniska)
             else:
                 st.warning("Brak schronisk w podanym promieniu.")
+        except httpx.RequestError as e:
+            st.error(f"Błąd połączenia z backendem: {e}")
+
+    # Akcja dla szczytów górskich
+    if btn2.button("Szukaj gór"):
+        try:
+            resp = httpx.get(
+                f"{settings.backend_url}/locations/gory_w_poblizu",
+                params={"lon": lon, "lat": lat, "promien": promien},
+                timeout=5,
+            )
+            data = resp.json()
+            gory = data.get("gory", [])
+            
+            if gory:
+                st.success(f"Znaleziono {len(gory)} szczytów górskich w promieniu {promien}m:")
+                st.table(gory)
+            else:
+                st.warning("Brak szczytów w podanym promieniu.")
+        except httpx.RequestError as e:
+            st.error(f"Błąd połączenia z backendem: {e}")
+
+    # Akcja dla szlaków
+    if btn3.button("Szukaj szlaków"):
+        try:
+            resp = httpx.get(
+                f"{settings.backend_url}/locations/szlaki_w_poblizu",
+                params={"lon": lon, "lat": lat, "promien": promien},
+                timeout=5,
+            )
+            data = resp.json()
+            features = data.get("features", [])
+            
+            if features:
+                st.success(f"Znaleziono {len(features)} odcinków szlaków w promieniu {promien}m:")
+                # Wyciągamy tylko ID i nazwę do ładnej tabeli (bez współrzędnych węzłów)
+                rows = [{"id": f["properties"]["id"], "nazwa": f["properties"]["name"]} for f in features]
+                st.table(rows)
+            else:
+                st.warning("Brak szlaków w podanym promieniu.")
         except httpx.RequestError as e:
             st.error(f"Błąd połączenia z backendem: {e}")
 
