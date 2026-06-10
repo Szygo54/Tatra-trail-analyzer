@@ -42,6 +42,7 @@ def _visibility(visible: bool) -> dict:
     return {"visibility": "visible" if visible else "none"}
 
 
+
 def build_map(visible_layers: set[str], items: list[dict], search_point: dict = None, search_szlaki: list = None, search_schroniska: list = None, search_gory: list = None) -> Map:
     m = Map(
         MapOptions(
@@ -66,19 +67,57 @@ def build_map(visible_layers: set[str], items: list[dict], search_point: dict = 
     )
     m.set_terrain("terrain-3d", exaggeration=1.2)
 
+    # --- NATYWNY, DYNAMICZNY HILLSHADE 3D ---
+    m.add_layer(Layer(
+        type="hillshade", 
+        id="native-hillshade", 
+        source="terrain-3d", 
+        paint={
+            "hillshade-exaggeration": 0.8,             
+            "hillshade-shadow-color": "#1e293b",       
+            "hillshade-highlight-color": "#ffffff",    
+            "hillshade-illumination-direction": 315    
+        }
+    ))
+
+    # --- Warstwy podkładowe i rastrowe z TiTilera ---
+    asset_order = ["dem", "elevation", "nmt_baza", "slope"] 
+    
     for item in items:
         item_id = item["id"]
-        for asset_name, asset_data in item.get("assets", {}).items():
-            if asset_name not in ["hillshade", "slope"]: continue
+        assets = item.get("assets", {})
+        
+        for asset_name in asset_order:
+            if asset_name not in assets: 
+                continue
+                
             layer_id = f"{item_id}-{asset_name}"
-            cog_url = urllib.parse.quote(asset_data["href"], safe="")
-            params = "colormap_name=spectral_r&rescale=0,90" if asset_name == "slope" else "rescale=0,255"
+            cog_url = urllib.parse.quote(assets[asset_name]["href"], safe="")
+            
+            # Kolorowanie modelu wysokościowego za pomocą TiTilera
+            if asset_name in ["dem", "elevation", "nmt_baza"]:
+                params = "colormap_name=terrain&rescale=-200,3200" 
+                opacity = 0.65
+            elif asset_name == "slope":
+                params = "colormap_name=spectral_r&rescale=0,90"
+                opacity = 0.6
+            else:
+                params = "rescale=0,255"
+                opacity = 0.7
+
+            if asset_name == "nmt_baza":
+                docelowy_layout = {"visibility": "visible"}
+            else:
+                docelowy_layout = _visibility(layer_id in visible_layers)
+
             titiler_tiles = f"{settings.public_titiler_url}/cog/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}.png?url={cog_url}&{params}"
             m.add_source(layer_id, RasterTileSource(tiles=[titiler_tiles], tile_size=256))
             m.add_layer(Layer(
-                type=LayerType.RASTER, id=f"{layer_id}-layer", source=layer_id,
-                paint={"raster-opacity": 0.7 if asset_name == "slope" else 0.6},
-                layout=_visibility(layer_id in visible_layers),
+                type=LayerType.RASTER, 
+                id=f"{layer_id}-layer", 
+                source=layer_id,
+                paint={"raster-opacity": opacity},
+                layout=docelowy_layout,
             ))
 
     # --- Globalne warstwy wektorowe z tipg ---
@@ -308,6 +347,8 @@ def render_map_tab() -> None:
             except Exception as e: st.error(f"Błąd połączenia API: {e}")
 
     items = fetch_stac_items("sample-imagery")
+    
+
     col1, col2 = st.columns([3, 1])
     
     with col2:
