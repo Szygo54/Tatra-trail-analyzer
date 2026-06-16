@@ -88,6 +88,8 @@ services:
       PUBLIC_TIPG_URL: http://localhost:8083
     volumes:
       - ./frontend/src:/app/src
+      - /app/.venv
+      - ./data:/data
     depends_on:
       - backend
       - stac-api

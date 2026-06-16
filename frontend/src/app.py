@@ -7,8 +7,12 @@ from maplibre.controls import NavigationControl, ScaleControl
 from maplibre.layer import Layer, LayerType
 from maplibre.sources import RasterTileSource, VectorTileSource,GeoJSONSource, RasterDEMSource
 from maplibre.streamlit import st_maplibre
+import pandas as pd
+import altair as alt
 
 from config import settings
+from routing import build_trail_graph, get_route_geojson
+import networkx as nx
 
 TATRY_CENTER = [19.98, 49.23]
 CARTO_POSITRON = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
@@ -43,7 +47,8 @@ def _visibility(visible: bool) -> dict:
 
 
 
-def build_map(visible_layers: set[str], items: list[dict], search_point: dict = None, search_szlaki: list = None, search_schroniska: list = None, search_gory: list = None) -> Map:
+
+def build_map(visible_layers: set[str], items: list[dict], search_point: dict = None, search_szlaki: list = None, search_schroniska: list = None, search_gory: list = None, route_data: dict = None) -> Map:
     m = Map(
         MapOptions(
             center=TATRY_CENTER, 
@@ -143,15 +148,16 @@ def build_map(visible_layers: set[str], items: list[dict], search_point: dict = 
     tipg_gory = f"{settings.public_tipg_url}/collections/app.gory/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"
     m.add_source("gory", VectorTileSource(tiles=[tipg_gory]))
     m.add_layer(Layer(
-        type=LayerType.CIRCLE, 
-        id="gory-layer", 
-        source="gory", 
+        type=LayerType.CIRCLE,
+        id="gory-layer",
+        source="gory",
         source_layer="default",
+        filter=[">", "prominence", 50],
         paint={
-            "circle-color": "#cf914b",       
+            "circle-color": "#cf914b",      
             "circle-radius": 2,              
             "circle-stroke-width": 1,        
-            "circle-stroke-color": "#1e293b", 
+            "circle-stroke-color": "#1e293b",
             "circle-opacity": 0.9
         },
         layout=_visibility("gory" in visible_layers),
@@ -210,6 +216,53 @@ def build_map(visible_layers: set[str], items: list[dict], search_point: dict = 
                 type=LayerType.CIRCLE, id="search_gory-pts", source="search_gory_res",
                 paint={"circle-color": "#FF00FF", "circle-radius": 10, "circle-stroke-width": 2, "circle-stroke-color": "#000000"},
             ))
+
+    # --- WYZNACZONA TRASA (ROUTING DIJKSTRA + TOBLER) ---
+    if route_data:
+        # 1. Główna linia trasy stylizowana dynamicznie na podstawie atrybutu nachylenia ('abs_slope')
+        m.add_source("routing_result", GeoJSONSource(data=route_data["geojson"]))
+        m.add_layer(Layer(
+            type=LayerType.LINE, 
+            id="routing_result-layer", 
+            source="routing_result",
+            paint={
+                # Interpolacja kolorów: płasko (0°) = zielony, średnio (15°) = żółty, ostro (30°+) = czerwony
+                "line-color": [
+                    "interpolate", ["linear"], ["get", "abs_slope"],
+                    0, "#22c55e",  
+                    15, "#eab308", 
+                    30, "#ef4444"  
+                ],
+                "line-width": 6,
+                "line-opacity": 0.95
+            }
+        ))
+
+        # 2. Wyraźne punkty Start (Czarny) oraz Koniec (Niebieski)
+        points_geojson = {
+            "type": "FeatureCollection",
+            "features": [
+                {"type": "Feature", "properties": {"type": "Start"}, "geometry": {"type": "Point", "coordinates": route_data["start_point"]}},
+                {"type": "Feature", "properties": {"type": "Koniec"}, "geometry": {"type": "Point", "coordinates": route_data["end_point"]}}
+            ]
+        }
+        m.add_source("routing_points", GeoJSONSource(data=points_geojson))
+        m.add_layer(Layer(
+            type=LayerType.CIRCLE,
+            id="routing_points-layer",
+            source="routing_points",
+            paint={
+                "circle-radius": 8,
+                "circle-stroke-width": 2,
+                "circle-stroke-color": "#ffffff",
+                "circle-color": [
+                    "match", ["get", "type"],
+                    "Start", "#000000",   
+                    "Koniec", "#3b82f6",  
+                    "#000000"
+                ]
+            }
+        ))
 
     return m
 
@@ -286,12 +339,27 @@ def render_map_tab() -> None:
     if "search_schroniska" not in st.session_state: st.session_state.search_schroniska = None
     if "search_gory" not in st.session_state: st.session_state.search_gory = None
     if "search_active" not in st.session_state: st.session_state.search_active = False
+    
+    # Zmienna na trasę z Dijkstry
+    if "route_data" not in st.session_state: st.session_state.route_data = None
 
     def reset_search():
         st.session_state.search_szlaki = None
         st.session_state.search_schroniska = None
         st.session_state.search_gory = None
+        st.session_state.route_geojson = None # Resetujemy też trasę
 
+    # --- POBRANIE DANYCH STAC (Przesunięte wyżej, żeby pobrać URL rastra) ---
+    items = fetch_stac_items("sample-imagery")
+    
+    # Automatyczne szukanie linku do modelu wysokościowego
+    nmt_url = None
+    for item in items:
+        if "nmt_baza" in item.get("assets", {}):
+            nmt_url = item["assets"]["nmt_baza"]["href"]
+            break
+
+    # --- EXPANDER 1: WYSZUKIWARKA (BUFOR) ---
     with st.expander("🌐 Wyszukiwarka Przestrzenna (Bufor)", expanded=True):
         c1, c2, c3 = st.columns(3)
 
@@ -346,9 +414,45 @@ def render_map_tab() -> None:
                     st.session_state.search_active = True
             except Exception as e: st.error(f"Błąd połączenia API: {e}")
 
-    items = fetch_stac_items("sample-imagery")
-    
+    # --- EXPANDER 2: WYZNACZANIE TRASY (ROUTING) ---
+    with st.expander("🧭 Wyznaczanie trasy (Routing A*/Dijkstra)", expanded=False):
+        if not nmt_url:
+            st.warning("Nie znaleziono rastra wysokościowego. Funkcja wymaga włączonego STAC-a z plikiem 'nmt_baza'.")
+        else:
+            # Graf ładuje się z cache'a - zajmie to czas tylko za pierwszym razem!
+            trail_graph = build_trail_graph(settings.tipg_url, nmt_url)
+            nodes_list = list(trail_graph.nodes)
+            
+            st.markdown("Wybierz punkty do przetestowania algorytmu:")
+            col_r1, col_r2, col_r3 = st.columns([2, 2, 1])
+            
+            # Funkcja formatująca wyświetlanie współrzędnych
+            def format_node(i):
+                lon, lat = nodes_list[i]
+                return f"Lon: {lon:.4f}, Lat: {lat:.4f}"
 
+            start_node_idx = col_r1.selectbox("Start", options=range(len(nodes_list)), index=0, format_func=format_node)
+            end_node_idx = col_r2.selectbox("Koniec", options=range(len(nodes_list)), index=min(50, len(nodes_list)-1), format_func=format_node)
+            
+            if col_r3.button("Dijkstra 🚀", use_container_width=True):
+                with st.spinner("Obliczanie najszybszej drogi z uwzględnieniem stromizn..."):
+                    try:
+                        # KLUCZOWE: Wyciągamy fizyczne współrzędne węzła na podstawie wybranego indeksu
+                        start_node = nodes_list[start_node_idx]
+                        end_node = nodes_list[end_node_idx]
+                        
+                        st.session_state.route_data = get_route_geojson(trail_graph, start_node, end_node)
+                        
+                        # Wyciągamy statystyki i wyświetlamy w ładnym okienku
+                        dist = st.session_state.route_data["distance_km"]
+                        czas = st.session_state.route_data["time_min"]
+                        st.success(f"🏔️ Wyznaczono trasę! Długość: **{dist:.2f} km**, Szacowany czas: **{czas:.0f} min**.")
+                    except nx.NetworkXNoPath:
+                        st.error("Brak fizycznego połączenia szlakami między tymi punktami.")
+                    except Exception as e:
+                        st.error(f"Błąd routingu: {e}")
+
+    # --- RENDEROWANIE MAPY ---
     col1, col2 = st.columns([3, 1])
     
     with col2:
@@ -356,7 +460,6 @@ def render_map_tab() -> None:
         if st.session_state.search_szlaki is not None:
             st.markdown("### 🥾 Szlaki")
             if st.session_state.search_szlaki:
-                
                 suma_metrow = sum(f["properties"].get("dlugosc_m", 0) for f in st.session_state.search_szlaki)
                 st.success(f"Odcinków: {len(st.session_state.search_szlaki)} ({suma_metrow / 1000:.1f} km)")
                 
@@ -419,15 +522,68 @@ def render_map_tab() -> None:
     with col1:
         search_pt = {"lon": st.session_state.map_lon, "lat": st.session_state.map_lat} if st.session_state.search_active else None
         
+        # PRZEKAZANIE st.session_state.route_geojson DO FUNKCJI MAPY
         st_maplibre(
             build_map(
-                visible_layers, items, search_pt, 
-                st.session_state.search_szlaki, 
-                st.session_state.search_schroniska, 
-                st.session_state.search_gory
+                visible_layers=visible_layers, 
+                items=items, 
+                search_point=search_pt, 
+                search_szlaki=st.session_state.search_szlaki, 
+                search_schroniska=st.session_state.search_schroniska, 
+                search_gory=st.session_state.search_gory,
+                route_data=st.session_state.route_data  # NOWY PARAMETR
             ), 
             height=650
         )
+        if st.session_state.route_data and "profile" in st.session_state.route_data:
+            st.markdown("---")
+            st.markdown("### ⛰️ Profil wysokościowy trasy")
+            
+            # 1. Wczytujemy dane
+            df_profile = pd.DataFrame(st.session_state.route_data["profile"])
+            
+            # 2. KLUCZOWA NAPRAWA: Bezpieczne nazwy kolumn bez kropek i znaków specjalnych!
+            df_profile = df_profile.rename(columns={
+                "Dystans (km)": "dystans",
+                "Wysokość (m n.p.m.)": "wysokosc"
+            })
+            
+            # Wymuszamy typ liczbowy
+            df_profile["dystans"] = pd.to_numeric(df_profile["dystans"], errors="coerce")
+            df_profile["wysokosc"] = pd.to_numeric(df_profile["wysokosc"], errors="coerce")
+            
+            # Filtrujemy szumy (np. błędy NoData z krawędzi rastra)
+            df_profile = df_profile[
+                (df_profile["wysokosc"] > 300) & 
+                (df_profile["wysokosc"] < 3500)
+            ]
+            
+            # 3. PROFESJONALNY WYKRES ALTAIR
+            chart = alt.Chart(df_profile).mark_area(
+                line={'color': '#e63946', 'size': 3}, 
+                color=alt.Gradient(
+                    gradient='linear',
+                    stops=[
+                        alt.GradientStop(color='#e63946', offset=0),
+                        alt.GradientStop(color='rgba(230, 57, 70, 0.1)', offset=1)
+                    ],
+                    x1=1, x2=1, y1=1, y2=0
+                )
+            ).encode(
+                x=alt.X("dystans:Q", title="Dystans (km)"),
+                y=alt.Y(
+                    "wysokosc:Q", 
+                    title="Wysokość (m n.p.m.)",
+                    scale=alt.Scale(zero=False, padding=10) # Skala dopasowana do szczytów, a nie zera!
+                ),
+                tooltip=[
+                    alt.Tooltip("dystans:Q", title="Dystans (km)", format=".2f"),
+                    alt.Tooltip("wysokosc:Q", title="Wysokość (m n.p.m.)", format=".1f")
+                ]
+            )
+            
+            # Wyświetlamy wykres
+            st.altair_chart(chart, use_container_width=True)
                     
 # --- Tab: FastAPI --------------------------------------------------------------
 
