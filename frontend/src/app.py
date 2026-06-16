@@ -347,7 +347,7 @@ def render_map_tab() -> None:
         st.session_state.search_szlaki = None
         st.session_state.search_schroniska = None
         st.session_state.search_gory = None
-        st.session_state.route_geojson = None # Resetujemy też trasę
+        st.session_state.route_geojson = None
 
     # --- POBRANIE DANYCH STAC (Przesunięte wyżej, żeby pobrać URL rastra) ---
     items = fetch_stac_items("sample-imagery")
@@ -373,7 +373,7 @@ def render_map_tab() -> None:
         
         b1, b2, b3, b4 = st.columns(4)
         
-        if b1.button("🏠 Tylko Schroniska"):
+        if b1.button("Tylko Schroniska"):
             reset_search()
             try:
                 with st.spinner("Szukam schronisk..."):
@@ -382,7 +382,7 @@ def render_map_tab() -> None:
                     st.session_state.search_active = True
             except Exception as e: st.error(f"Błąd połączenia API: {e}")
 
-        if b2.button("⛰️ Tylko Szczyty"):
+        if b2.button("Tylko Szczyty"):
             reset_search()
             try:
                 with st.spinner("Szukam gór..."):
@@ -391,7 +391,7 @@ def render_map_tab() -> None:
                     st.session_state.search_active = True
             except Exception as e: st.error(f"Błąd połączenia API: {e}")
 
-        if b3.button("🥾 Tylko Szlaki"):
+        if b3.button("Tylko Szlaki"):
             reset_search()
             try:
                 with st.spinner("Szukam szlaków..."):
@@ -400,7 +400,7 @@ def render_map_tab() -> None:
                     st.session_state.search_active = True
             except Exception as e: st.error(f"Błąd połączenia API: {e}")
 
-        if b4.button("🚀 Pełna Analiza"):
+        if b4.button("Pełna Analiza"):
             try:
                 with st.spinner("Pełna analiza terenu..."):
                     r_szlaki = httpx.get(f"{settings.backend_url}/locations/szlaki_w_poblizu", params={"lon": lon, "lat": lat, "promien": promien}, timeout=5)
@@ -415,7 +415,7 @@ def render_map_tab() -> None:
             except Exception as e: st.error(f"Błąd połączenia API: {e}")
 
     # --- EXPANDER 2: WYZNACZANIE TRASY (ROUTING) ---
-    with st.expander("🧭 Wyznaczanie trasy (Routing A*/Dijkstra)", expanded=False):
+    with st.expander("Wyznaczanie trasy (Routing A*/Dijkstra)", expanded=False):
         if not nmt_url:
             st.warning("Nie znaleziono rastra wysokościowego. Funkcja wymaga włączonego STAC-a z plikiem 'nmt_baza'.")
         else:
@@ -432,13 +432,13 @@ def render_map_tab() -> None:
             
             # 1. Zdefiniowane miejsca (współrzędne GPS - Lon, Lat)
             miejsca_wgs = {
-                "🏠 Kuźnice (Start)": [19.9806, 49.2694],
-                "🏠 Schronisko Murowaniec": [20.0075, 49.2436],
-                "💧 Morskie Oko": [20.0709, 49.2014],
-                "💧 Dolina Pięciu Stawów": [20.0486, 49.2136], # <-- TUTAJ POPRAWKA! Wreszcie jest na swoim miejscu
-                "⛰️ Kasprowy Wierch": [19.9818, 49.2324],
-                "⛰️ Rysy": [20.0880, 49.1795],
-                "⛰️ Giewont": [19.9340, 49.2510]
+                "Kuźnice (Start)": [19.9806, 49.2694],
+                "Schronisko Murowaniec": [20.0075, 49.2436],
+                "Morskie Oko": [20.0709, 49.2014],
+                "Dolina Pięciu Stawów": [20.0486, 49.2136], # <-- TUTAJ POPRAWKA! Wreszcie jest na swoim miejscu
+                "Kasprowy Wierch": [19.9818, 49.2324],
+                "Rysy": [20.0880, 49.1795],
+                "Giewont": [19.9340, 49.2510]
             }
 
             pozycje_w_menu = {}
@@ -460,28 +460,28 @@ def render_map_tab() -> None:
             for i, node in enumerate(nodes_list):
                 nx_x, nx_y = node
                 lon, lat = transformer_to_wgs.transform(nx_x, nx_y)
-                nazwa_wezla = f"📍 Węzeł {i} (Lon: {lon:.4f}, Lat: {lat:.4f})"
+                nazwa_wezla = f"Węzeł {i} (Lon: {lon:.4f}, Lat: {lat:.4f})"
                 pozycje_w_menu[nazwa_wezla] = node
 
             # Wyświetlanie list rozwijanych
             start_name = col_r1.selectbox("Start", options=list(pozycje_w_menu.keys()), index=0)
             end_name = col_r2.selectbox("Koniec", options=list(pozycje_w_menu.keys()), index=3)
 
-            if col_r3.button("Dijkstra 🚀", use_container_width=True):
+            if col_r3.button("Dijkstra", use_container_width=True):
                 with st.spinner("Obliczanie najszybszej drogi z uwzględnieniem stromizn..."):
                     try:
                         start_node = pozycje_w_menu[start_name]
                         end_node = pozycje_w_menu[end_name]
                         
-                        # TARCZA OBRONNA: Blokujemy błąd z pustą geometrią!
+                        
                         if start_node == end_node:
-                            st.warning("⚠️ Start i Koniec znajdują się w tym samym punkcie na szlaku! Wybierz inny cel.")
+                            st.warning("Start i Koniec znajdują się w tym samym punkcie na szlaku! Wybierz inny cel.")
                         else:
                             st.session_state.route_data = get_route_geojson(trail_graph, start_node, end_node)
                             
                             dist = st.session_state.route_data["distance_km"]
                             czas = st.session_state.route_data["time_min"]
-                            st.success(f"🏔️ Wyznaczono trasę! Długość: **{dist:.2f} km**, Szacowany czas: **{czas:.0f} min**.")
+                            st.success(f"Wyznaczono trasę! Długość: **{dist:.2f} km**, Szacowany czas: **{czas:.0f} min**.")
                             
                     except nx.NetworkXNoPath:
                         st.error("Brak fizycznego połączenia szlakami między tymi punktami.")
@@ -494,13 +494,13 @@ def render_map_tab() -> None:
     with col2:
         visible_layers = render_legend(items)
         if st.session_state.search_szlaki is not None:
-            st.markdown("### 🥾 Szlaki")
+            st.markdown("### Szlaki")
             if st.session_state.search_szlaki:
                 suma_metrow = sum(f["properties"].get("dlugosc_m", 0) for f in st.session_state.search_szlaki)
                 st.success(f"Odcinków: {len(st.session_state.search_szlaki)} ({suma_metrow / 1000:.1f} km)")
                 
                 # --- FUZJA WEKTOR-RASTER (Zonal Statistics) ---
-                if st.button("⚠️ Analizuj nachylenie (>30°)"):
+                if st.button("Analizuj nachylenie (>30°)"):
                     slope_url = None
                     for item in items:
                         if "slope" in item.get("assets", {}):
@@ -567,18 +567,16 @@ def render_map_tab() -> None:
                 search_szlaki=st.session_state.search_szlaki, 
                 search_schroniska=st.session_state.search_schroniska, 
                 search_gory=st.session_state.search_gory,
-                route_data=st.session_state.route_data  # NOWY PARAMETR
+                route_data=st.session_state.route_data
             ), 
             height=650
         )
         if st.session_state.route_data and "profile" in st.session_state.route_data:
             st.markdown("---")
-            st.markdown("### ⛰️ Profil wysokościowy trasy")
+            st.markdown("###Profil wysokościowy trasy")
             
-            # 1. Wczytujemy dane
             df_profile = pd.DataFrame(st.session_state.route_data["profile"])
             
-            # 2. KLUCZOWA NAPRAWA: Bezpieczne nazwy kolumn bez kropek i znaków specjalnych!
             df_profile = df_profile.rename(columns={
                 "Dystans (km)": "dystans",
                 "Wysokość (m n.p.m.)": "wysokosc"
@@ -594,7 +592,7 @@ def render_map_tab() -> None:
                 (df_profile["wysokosc"] < 3500)
             ]
             
-            # 3. PROFESJONALNY WYKRES ALTAIR
+            # 3. WYKRES ALTAIR
             chart = alt.Chart(df_profile).mark_area(
                 line={'color': '#e63946', 'size': 3}, 
                 color=alt.Gradient(
@@ -610,7 +608,7 @@ def render_map_tab() -> None:
                 y=alt.Y(
                     "wysokosc:Q", 
                     title="Wysokość (m n.p.m.)",
-                    scale=alt.Scale(zero=False, padding=10) # Skala dopasowana do szczytów, a nie zera!
+                    scale=alt.Scale(zero=False, padding=10)
                 ),
                 tooltip=[
                     alt.Tooltip("dystans:Q", title="Dystans (km)", format=".2f"),
