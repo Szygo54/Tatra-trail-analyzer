@@ -9,7 +9,7 @@ from maplibre.sources import RasterTileSource, VectorTileSource,GeoJSONSource, R
 from maplibre.streamlit import st_maplibre
 import pandas as pd
 import altair as alt
-
+from pyproj import Transformer
 from config import settings
 from routing import build_trail_graph, get_route_geojson
 import networkx as nx
@@ -423,30 +423,66 @@ def render_map_tab() -> None:
             trail_graph = build_trail_graph(settings.tipg_url, nmt_url)
             nodes_list = list(trail_graph.nodes)
             
-            st.markdown("Wybierz punkty do przetestowania algorytmu:")
+            st.markdown("Wybierz punkty początkowe i końcowe:")
             col_r1, col_r2, col_r3 = st.columns([2, 2, 1])
             
-            # Funkcja formatująca wyświetlanie współrzędnych
-            def format_node(i):
-                lon, lat = nodes_list[i]
-                return f"Lon: {lon:.4f}, Lat: {lat:.4f}"
-
-            start_node_idx = col_r1.selectbox("Start", options=range(len(nodes_list)), index=0, format_func=format_node)
-            end_node_idx = col_r2.selectbox("Koniec", options=range(len(nodes_list)), index=min(50, len(nodes_list)-1), format_func=format_node)
+            # Tworzymy tłumaczy układów współrzędnych
+            transformer_to_metric = Transformer.from_crs("EPSG:4326", "EPSG:2180", always_xy=True)
+            transformer_to_wgs = Transformer.from_crs("EPSG:2180", "EPSG:4326", always_xy=True)
             
+            # 1. Zdefiniowane miejsca (współrzędne GPS - Lon, Lat)
+            miejsca_wgs = {
+                "🏠 Kuźnice (Start)": [19.9806, 49.2694],
+                "🏠 Schronisko Murowaniec": [20.0075, 49.2436],
+                "💧 Morskie Oko": [20.0709, 49.2014],
+                "💧 Dolina Pięciu Stawów": [20.0486, 49.2136], # <-- TUTAJ POPRAWKA! Wreszcie jest na swoim miejscu
+                "⛰️ Kasprowy Wierch": [19.9818, 49.2324],
+                "⛰️ Rysy": [20.0880, 49.1795],
+                "⛰️ Giewont": [19.9340, 49.2510]
+            }
+
+            pozycje_w_menu = {}
+
+            # 2. Dociągamy zdefiniowane miejsca do grafu (przeliczając na metry!)
+            for nazwa, (lon, lat) in miejsca_wgs.items():
+                target_x, target_y = transformer_to_metric.transform(lon, lat)
+                best_node = None
+                min_dist = float('inf')
+                for node in nodes_list:
+                    nx_x, nx_y = node # Węzły z grafu są w metrach
+                    dist = ((nx_x - target_x)**2 + (nx_y - target_y)**2)**0.5
+                    if dist < min_dist:
+                        min_dist = dist
+                        best_node = node
+                pozycje_w_menu[nazwa] = best_node
+
+            # 3. Doklejamy wszystkie surowe węzły (przeliczając je w drugą stronę na Lon/Lat, by ładnie wyglądały na ekranie)
+            for i, node in enumerate(nodes_list):
+                nx_x, nx_y = node
+                lon, lat = transformer_to_wgs.transform(nx_x, nx_y)
+                nazwa_wezla = f"📍 Węzeł {i} (Lon: {lon:.4f}, Lat: {lat:.4f})"
+                pozycje_w_menu[nazwa_wezla] = node
+
+            # Wyświetlanie list rozwijanych
+            start_name = col_r1.selectbox("Start", options=list(pozycje_w_menu.keys()), index=0)
+            end_name = col_r2.selectbox("Koniec", options=list(pozycje_w_menu.keys()), index=3)
+
             if col_r3.button("Dijkstra 🚀", use_container_width=True):
                 with st.spinner("Obliczanie najszybszej drogi z uwzględnieniem stromizn..."):
                     try:
-                        # KLUCZOWE: Wyciągamy fizyczne współrzędne węzła na podstawie wybranego indeksu
-                        start_node = nodes_list[start_node_idx]
-                        end_node = nodes_list[end_node_idx]
+                        start_node = pozycje_w_menu[start_name]
+                        end_node = pozycje_w_menu[end_name]
                         
-                        st.session_state.route_data = get_route_geojson(trail_graph, start_node, end_node)
-                        
-                        # Wyciągamy statystyki i wyświetlamy w ładnym okienku
-                        dist = st.session_state.route_data["distance_km"]
-                        czas = st.session_state.route_data["time_min"]
-                        st.success(f"🏔️ Wyznaczono trasę! Długość: **{dist:.2f} km**, Szacowany czas: **{czas:.0f} min**.")
+                        # TARCZA OBRONNA: Blokujemy błąd z pustą geometrią!
+                        if start_node == end_node:
+                            st.warning("⚠️ Start i Koniec znajdują się w tym samym punkcie na szlaku! Wybierz inny cel.")
+                        else:
+                            st.session_state.route_data = get_route_geojson(trail_graph, start_node, end_node)
+                            
+                            dist = st.session_state.route_data["distance_km"]
+                            czas = st.session_state.route_data["time_min"]
+                            st.success(f"🏔️ Wyznaczono trasę! Długość: **{dist:.2f} km**, Szacowany czas: **{czas:.0f} min**.")
+                            
                     except nx.NetworkXNoPath:
                         st.error("Brak fizycznego połączenia szlakami między tymi punktami.")
                     except Exception as e:
