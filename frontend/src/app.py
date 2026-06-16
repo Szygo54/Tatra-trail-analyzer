@@ -347,7 +347,7 @@ def render_map_tab() -> None:
         st.session_state.search_szlaki = None
         st.session_state.search_schroniska = None
         st.session_state.search_gory = None
-        st.session_state.route_geojson = None
+        st.session_state.route_geojson = None # Resetujemy też trasę
 
     # --- POBRANIE DANYCH STAC (Przesunięte wyżej, żeby pobrać URL rastra) ---
     items = fetch_stac_items("sample-imagery")
@@ -360,7 +360,7 @@ def render_map_tab() -> None:
             break
 
     # --- EXPANDER 1: WYSZUKIWARKA (BUFOR) ---
-    with st.expander("🌐 Wyszukiwarka Przestrzenna (Bufor)", expanded=True):
+    with st.expander("Wyszukiwarka Przestrzenna (Bufor)", expanded=True):
         c1, c2, c3 = st.columns(3)
 
         lon = c1.number_input("Długość (lon)", value=st.session_state.map_lon, format="%.4f", step=0.01)
@@ -415,7 +415,7 @@ def render_map_tab() -> None:
             except Exception as e: st.error(f"Błąd połączenia API: {e}")
 
     # --- EXPANDER 2: WYZNACZANIE TRASY (ROUTING) ---
-    with st.expander("Wyznaczanie trasy (Routing A*/Dijkstra)", expanded=False):
+    with st.expander("Wyznaczanie trasy", expanded=False):
         if not nmt_url:
             st.warning("Nie znaleziono rastra wysokościowego. Funkcja wymaga włączonego STAC-a z plikiem 'nmt_baza'.")
         else:
@@ -435,7 +435,7 @@ def render_map_tab() -> None:
                 "Kuźnice (Start)": [19.9806, 49.2694],
                 "Schronisko Murowaniec": [20.0075, 49.2436],
                 "Morskie Oko": [20.0709, 49.2014],
-                "Dolina Pięciu Stawów": [20.0486, 49.2136], # <-- TUTAJ POPRAWKA! Wreszcie jest na swoim miejscu
+                "Dolina Pięciu Stawów": [20.0486, 49.2136], 
                 "Kasprowy Wierch": [19.9818, 49.2324],
                 "Rysy": [20.0880, 49.1795],
                 "Giewont": [19.9340, 49.2510]
@@ -460,7 +460,7 @@ def render_map_tab() -> None:
             for i, node in enumerate(nodes_list):
                 nx_x, nx_y = node
                 lon, lat = transformer_to_wgs.transform(nx_x, nx_y)
-                nazwa_wezla = f"Węzeł {i} (Lon: {lon:.4f}, Lat: {lat:.4f})"
+                nazwa_wezla = f"📍 Węzeł {i} (Lon: {lon:.4f}, Lat: {lat:.4f})"
                 pozycje_w_menu[nazwa_wezla] = node
 
             # Wyświetlanie list rozwijanych
@@ -473,7 +473,7 @@ def render_map_tab() -> None:
                         start_node = pozycje_w_menu[start_name]
                         end_node = pozycje_w_menu[end_name]
                         
-                        
+                        # TARCZA OBRONNA: Blokujemy błąd z pustą geometrią!
                         if start_node == end_node:
                             st.warning("Start i Koniec znajdują się w tym samym punkcie na szlaku! Wybierz inny cel.")
                         else:
@@ -494,7 +494,7 @@ def render_map_tab() -> None:
     with col2:
         visible_layers = render_legend(items)
         if st.session_state.search_szlaki is not None:
-            st.markdown("### Szlaki")
+            st.markdown("###  Szlaki")
             if st.session_state.search_szlaki:
                 suma_metrow = sum(f["properties"].get("dlugosc_m", 0) for f in st.session_state.search_szlaki)
                 st.success(f"Odcinków: {len(st.session_state.search_szlaki)} ({suma_metrow / 1000:.1f} km)")
@@ -567,16 +567,18 @@ def render_map_tab() -> None:
                 search_szlaki=st.session_state.search_szlaki, 
                 search_schroniska=st.session_state.search_schroniska, 
                 search_gory=st.session_state.search_gory,
-                route_data=st.session_state.route_data
+                route_data=st.session_state.route_data  # NOWY PARAMETR
             ), 
             height=650
         )
         if st.session_state.route_data and "profile" in st.session_state.route_data:
             st.markdown("---")
-            st.markdown("###Profil wysokościowy trasy")
+            st.markdown("Profil wysokościowy trasy")
             
+            # 1. Wczytujemy dane
             df_profile = pd.DataFrame(st.session_state.route_data["profile"])
             
+            # 2. KLUCZOWA NAPRAWA: Bezpieczne nazwy kolumn bez kropek i znaków specjalnych!
             df_profile = df_profile.rename(columns={
                 "Dystans (km)": "dystans",
                 "Wysokość (m n.p.m.)": "wysokosc"
@@ -592,7 +594,7 @@ def render_map_tab() -> None:
                 (df_profile["wysokosc"] < 3500)
             ]
             
-            # 3. WYKRES ALTAIR
+            # 3. PROFESJONALNY WYKRES ALTAIR
             chart = alt.Chart(df_profile).mark_area(
                 line={'color': '#e63946', 'size': 3}, 
                 color=alt.Gradient(
@@ -608,7 +610,7 @@ def render_map_tab() -> None:
                 y=alt.Y(
                     "wysokosc:Q", 
                     title="Wysokość (m n.p.m.)",
-                    scale=alt.Scale(zero=False, padding=10)
+                    scale=alt.Scale(zero=False, padding=10) # Skala dopasowana do szczytów, a nie zera!
                 ),
                 tooltip=[
                     alt.Tooltip("dystans:Q", title="Dystans (km)", format=".2f"),
@@ -791,8 +793,7 @@ def render_titiler_tab() -> None:
         
     test_url = f"{settings.public_titiler_url}/cog/tiles/WebMercatorQuad/11/1138/701.png?url={cog_url}&{params}"
     
-    st.markdown(f"Jeśli mapa na pierwszej zakładce nadal jest pusta, **kliknij w poniższy link**. Powinien otworzyć się obrazek 256x256 pikseli. Jeśli zamiast obrazka zobaczysz błąd w przeglądarce, skopiuj jego treść – to rozwiąże zagadkę!")
-    st.markdown(f"👉 **[Kliknij tutaj, aby otworzyć przykładowy kafelek]({test_url})**")
+
 
 
 # --- Tab: STAC -----------------------------------------------------------------
