@@ -12,7 +12,7 @@ Interaktywna aplikacja geoinformatyczna zaprojektowana z myślą o turystach odw
 
 ## Wykorzystane Dane
 
-* **Dane Wektorowe (OpenStreetMap): Pobrane i przetworzone dane dotyczące przebiegu szlaków turystycznych (LineString), lokalizacji schronisk górskich (Point) oraz wyselekcjonowanych szczytów górskich (przefiltrowanych po wybitności i wysokości). Dane te są przechowywane w bazie PostGIS.
+* **Dane Wektorowe (OpenStreetMap)**: Pobrane i przetworzone dane dotyczące przebiegu szlaków turystycznych (LineString), lokalizacji schronisk górskich (Point) oraz wyselekcjonowanych szczytów górskich (przefiltrowanych po wybitności i wysokości). Dane te są przechowywane w bazie PostGIS.
 * **Dane Rastrowe:** Dane Rastrowe (NMT i DEM): Numeryczny Model Terenu serwowany jako pliki Cloud Optimized GeoTIFF (COG) i katalogowany za pomocą specyfikacji STAC. Dodatkowo, do natywnego renderowania trójwymiarowego widoku mapy (Teren 3D i Hillshade) wykorzystywany jest zewnętrzny globalny model AWS Terrarium.
 
 ## Logika analityczna
