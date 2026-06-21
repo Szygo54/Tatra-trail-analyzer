@@ -63,24 +63,47 @@ def build_trail_graph(tipg_url: str, nmt_cog_url: str):
 
     return G
 
-def get_route_geojson(G, start_node, end_node):
-    """Szuka najszybszej ścieżki i zwraca GeoJSON, statystyki oraz dane do profilu wysokościowego."""
-    path = nx.dijkstra_path(G, source=start_node, target=end_node, weight='weight_time')
+def get_route_geojson(G, nodes_sequence):
+    """Szuka najszybszej ścieżki i zwraca dane z oznaczonymi kilometrami przystanków."""
+    if len(nodes_sequence) < 2:
+        return None
+        
+    full_path = []
     
+    stop_distances_m = [0.0]
+    current_cumulative_m = 0.0
+    
+    for i in range(len(nodes_sequence) - 1):
+        u_node = nodes_sequence[i]
+        v_node = nodes_sequence[i+1]
+        
+        if u_node == v_node:
+            stop_distances_m.append(current_cumulative_m)
+            continue
+            
+        sub_path = nx.dijkstra_path(G, source=u_node, target=v_node, weight='weight_time')
+        
+        for j in range(len(sub_path) - 1):
+            current_cumulative_m += G[sub_path[j]][sub_path[j+1]][0]['length_m']
+        
+        stop_distances_m.append(current_cumulative_m)
+        
+        if i == 0:
+            full_path.extend(sub_path)
+        else:
+            full_path.extend(sub_path[1:])
+            
     features = []
     total_distance_m = 0
     total_time_s = 0
-    
-    # NOWOŚĆ: Lista na dane do wykresu
     profile_data = []
     
-    # Dodajemy pierwszy punkt startowy do wykresu (dystans 0)
-    z_start_initial = G.nodes[path[0]]['z']
+    z_start_initial = G.nodes[full_path[0]]['z']
     profile_data.append({"Dystans (km)": 0.0, "Wysokość (m n.p.m.)": round(z_start_initial, 1)})
     
-    for i in range(len(path) - 1):
-        u = path[i]
-        v = path[i + 1]
+    for i in range(len(full_path) - 1):
+        u = full_path[i]
+        v = full_path[i + 1]
         edge_data = G[u][v][0] 
         
         geom = edge_data['geometry']
@@ -98,7 +121,6 @@ def get_route_geojson(G, start_node, end_node):
         total_distance_m += dist
         total_time_s += time_s
         
-        # NOWOŚĆ: Zapisujemy narastający dystans i wysokość dla każdego kolejnego węzła
         profile_data.append({
             "Dystans (km)": round(total_distance_m / 1000, 3),
             "Wysokość (m n.p.m.)": round(z_end, 1)
@@ -113,8 +135,16 @@ def get_route_geojson(G, start_node, end_node):
     route_gdf = gpd.GeoDataFrame(features, crs="EPSG:2180")
     route_gdf_wgs = route_gdf.to_crs("EPSG:4326")
     
-    start_pt = route_gdf_wgs.geometry.iloc[0].coords[0]
-    end_pt = route_gdf_wgs.geometry.iloc[-1].coords[-1]
+    start_pt = list(route_gdf_wgs.geometry.iloc[0].coords[0])
+    end_pt = list(route_gdf_wgs.geometry.iloc[-1].coords[-1])
+    
+    transformer_to_wgs = Transformer.from_crs("EPSG:2180", "EPSG:4326", always_xy=True)
+    via_points_wgs = []
+    for node in nodes_sequence[1:-1]:
+        lon, lat = transformer_to_wgs.transform(node[0], node[1])
+        via_points_wgs.append([lon, lat])
+        
+    stop_distances_km = [round(d / 1000, 3) for d in stop_distances_m]
     
     return {
         "geojson": json.loads(route_gdf_wgs.to_json()),
@@ -122,5 +152,7 @@ def get_route_geojson(G, start_node, end_node):
         "time_min": total_time_s / 60,
         "start_point": start_pt,
         "end_point": end_pt,
-        "profile": profile_data  
+        "via_points": via_points_wgs,
+        "profile": profile_data,
+        "stops_km": stop_distances_km 
     }
