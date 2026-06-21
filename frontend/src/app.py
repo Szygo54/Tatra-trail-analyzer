@@ -1,17 +1,17 @@
 import urllib.parse
 import httpx
+import requests
+import pandas as pd
+import altair as alt
 import streamlit as st
+
 from maplibre import Map, MapOptions
 from maplibre.controls import NavigationControl, ScaleControl
 from maplibre.layer import Layer, LayerType
 from maplibre.sources import RasterTileSource, VectorTileSource, GeoJSONSource, RasterDEMSource
 from maplibre.streamlit import st_maplibre
-import pandas as pd
-import altair as alt
-from pyproj import Transformer
+
 from config import settings
-from routing import build_trail_graph, get_route_geojson
-import networkx as nx
 
 TATRY_CENTER = [19.98, 49.23]
 CARTO_POSITRON = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
@@ -26,7 +26,6 @@ def fetch_stac_items(collection_id: str) -> list[dict]:
         ).json().get("features", [])
     except httpx.RequestError:
         return []
-
 
 def _visibility(visible: bool) -> dict:
     return {"visibility": "visible" if visible else "none"}
@@ -264,144 +263,108 @@ def render_map_view() -> None:
         st.session_state.route_data = None
 
     items = fetch_stac_items("sample-imagery")
-    
-    nmt_url = None
-    for item in items:
-        if "nmt_baza" in item.get("assets", {}):
-            nmt_url = item["assets"]["nmt_baza"]["href"]
-            break
 
-    with st.expander("Wyznaczanie trasy (Routing A*/Dijkstra)", expanded=False):
-        if not nmt_url:
-            st.warning("Nie znaleziono rastra wysokościowego. Funkcja wymaga włączonego STAC-a z plikiem 'nmt_baza'.")
-        else:
-            trail_graph = build_trail_graph(settings.tipg_url, nmt_url)
-            nodes_list = list(trail_graph.nodes)
+    with st.expander("Wyznaczanie trasy (Routing API)", expanded=False):
+        if "dynamic_via_count" not in st.session_state:
+            st.session_state.dynamic_via_count = 0  
 
-            if "dynamic_via_count" not in st.session_state:
-                st.session_state.dynamic_via_count = 0  
+        miejsca_startowe_wgs = {
+            "Kuźnice": [19.9806, 49.2694],
+            "Palenica Białczańska": [20.1030, 49.2555],
+            "Kiry (Dolina Kościeliska)": [19.8687, 49.2748],
+            "Siwa Polana (Dolina Chochołowska)": [19.8291, 49.2828],
+            "Dolina Strążyska": [19.9388, 49.2789],
+            "Brzeziny": [20.0270, 49.2872],
+            "Zazadnia": [20.0638, 49.2755],
+            "Štrbské Pleso (Szczyrbskie Jezioro)": [20.0636, 49.1193],
+            "Starý Smokovec (Stary Smokowiec)": [20.2215, 49.1412],
+            "Tatranská Lomnica (Tatrzańska Łomnica)": [20.2798, 49.1668],
+            "Biela Voda (Parking pod Zielonym Stawem)": [20.2917, 49.1866],
+            "Lysá Poľana (Łysa Polana - Granica)": [20.1158, 49.2625]
+        }
 
-            from pyproj import Transformer
-            transformer_to_metric = Transformer.from_crs("EPSG:4326", "EPSG:2180", always_xy=True)
-            transformer_to_wgs = Transformer.from_crs("EPSG:2180", "EPSG:4326", always_xy=True)
-            
-            miejsca_startowe_wgs = {
-                "Kuźnice": [19.9806, 49.2694],
-                "Palenica Białczańska": [20.1030, 49.2555],
-                "Kiry (Dolina Kościeliska)": [19.8687, 49.2748],
-                "Siwa Polana (Dolina Chochołowska)": [19.8291, 49.2828],
-                "Dolina Strążyska": [19.9388, 49.2789],
-                "Brzeziny": [20.0270, 49.2872],
-                "Zazadnia": [20.0638, 49.2755],
-                "Štrbské Pleso (Szczyrbskie Jezioro)": [20.0636, 49.1193],
-                "Starý Smokovec (Stary Smokowiec)": [20.2215, 49.1412],
-                "Tatranská Lomnica (Tatrzańska Łomnica)": [20.2798, 49.1668],
-                "Biela Voda (Parking pod Zielonym Stawem)": [20.2917, 49.1866],
-                "Lysá Poľana (Łysa Polana - Granica)": [20.1158, 49.2625]
-            }
+        miejsca_docelowe_wgs = {
+            "Schronisko Murowaniec": [20.0075, 49.2436],
+            "Schronisko Morskie Oko": [20.0709, 49.2014],
+            "Schronisko w Dolinie Pięciu Stawów": [20.0486, 49.2136],
+            "Schronisko na Hali Kondratowej": [19.9634, 49.2526],
+            "Schronisko na Polanie Chochołowskiej": [19.7966, 49.2374],
+            "Schronisko na Hali Ornak": [19.8569, 49.2319],
+            "Schronisko w Dolinie Roztoki": [20.0869, 49.2307],
+            "Kasprowy Wierch": [19.9818, 49.2324],
+            "Rysy": [20.0880, 49.1795],
+            "Giewont": [19.9340, 49.2510],
+            "Świnica": [20.0094, 49.2195],
+            "Kościelec": [20.0150, 49.2248],
+            "Ciemniak (Czerwone Wierchy)": [19.8978, 49.2326],
+            "Czarny Staw Gąsienicowy": [20.0163, 49.2300],
+            "Czarny Staw pod Rysami": [20.0805, 49.1895],
+            "Téryho chata (Dolina Pięciu Stawów Spiskich)": [20.1983, 49.1895],
+            "Zbojnícka chata (Dolina Staroleśna)": [20.1659, 49.1764],
+            "Chata pod Rysmi (Schronisko pod Rysami)": [20.0864, 49.1743],
+            "Sliezsky dom (Dolina Wielicka)": [20.1558, 49.1561],
+            "Chata pri Zelenom plese (Schronisko nad Zielonym Stawem)": [20.2218, 49.2096],
+            "Popradské pleso (Schronisko nad Popradzkim Stawem)": [20.0799, 49.1506],
+            "Skalnatá chata (Łomnicki Staw)": [20.2325, 49.1884],
+            "Kriváň (Krywań)": [20.0000, 49.1626],
+            "Slavkovský štít (Sławkowski Szczyt)": [20.1834, 49.1652],
+            "Východná Vysoká (Mała Wysoka)": [20.1420, 49.1738],
+            "Jahňací štít (Jagnięcy Szczyt)": [20.2036, 49.2210],
+            "Kôprovský štít (Koprowy Wierch)": [20.0594, 49.1818],
+            "Veľké Hincovo pleso (Wielki Staw Hińczowy)": [20.0607, 49.1751]
+        }
 
-            miejsca_docelowe_wgs = {
-                "Schronisko Murowaniec": [20.0075, 49.2436],
-                "Schronisko Morskie Oko": [20.0709, 49.2014],
-                "Schronisko w Dolinie Pięciu Stawów": [20.0486, 49.2136],
-                "Schronisko na Hali Kondratowej": [19.9634, 49.2526],
-                "Schronisko na Polanie Chochołowskiej": [19.7966, 49.2374],
-                "Schronisko na Hali Ornak": [19.8569, 49.2319],
-                "Schronisko w Dolinie Roztoki": [20.0869, 49.2307],
-                "Kasprowy Wierch": [19.9818, 49.2324],
-                "Rysy": [20.0880, 49.1795],
-                "Giewont": [19.9340, 49.2510],
-                "Świnica": [20.0094, 49.2195],
-                "Kościelec": [20.0150, 49.2248],
-                "Ciemniak (Czerwone Wierchy)": [19.8978, 49.2326],
-                "Czarny Staw Gąsienicowy": [20.0163, 49.2300],
-                "Czarny Staw pod Rysami": [20.0805, 49.1895],
-                "Téryho chata (Dolina Pięciu Stawów Spiskich)": [20.1983, 49.1895],
-                "Zbojnícka chata (Dolina Staroleśna)": [20.1659, 49.1764],
-                "Chata pod Rysmi (Schronisko pod Rysami)": [20.0864, 49.1743],
-                "Sliezsky dom (Dolina Wielicka)": [20.1558, 49.1561],
-                "Chata pri Zelenom plese (Schronisko nad Zielonym Stawem)": [20.2218, 49.2096],
-                "Popradské pleso (Schronisko nad Popradzkim Stawem)": [20.0799, 49.1506],
-                "Skalnatá chata (Łomnicki Staw)": [20.2325, 49.1884],
-                "Kriváň (Krywań)": [20.0000, 49.1626],
-                "Slavkovský štít (Sławkowski Szczyt)": [20.1834, 49.1652],
-                "Východná Vysoká (Mała Wysoka)": [20.1420, 49.1738],
-                "Jahňací štít (Jagnięcy Szczyt)": [20.2036, 49.2210],
-                "Kôprovský štít (Koprowy Wierch)": [20.0594, 49.1818],
-                "Veľké Hincovo pleso (Wielki Staw Hińczowy)": [20.0607, 49.1751]
-            }
+        # --- GENEROWANIE DYNAMICZNEGO FORMULARZA ---
+        st.markdown("#### Ustal plan trasy:")
+        
+        start_name = st.selectbox("Punkt początkowy (Start)", options=list(miejsca_startowe_wgs.keys()), index=0)
+        
+        chosen_via_names = []
+        for i in range(st.session_state.dynamic_via_count):
+            col_v1, col_v2 = st.columns([5, 1])
+            via_name = col_v1.selectbox(f"Przystanek po drodze {i+1}", options=list(miejsca_docelowe_wgs.keys()), key=f"via_field_{i}")
+            chosen_via_names.append(via_name)
+            if col_v2.button("Usuń", key=f"del_field_{i}", help="Usuń ten przystanek"):
+                st.session_state.dynamic_via_count -= 1
+                st.rerun()
 
-            # --- DOCIĄGANIE OBU SŁOWNIKÓW DO GRAFU ---
-            pozycje_startowe = {}
-            pozycje_docelowe = {}
+        col_btn1, col_btn2 = st.columns(2)
+        if col_btn1.button("Dodaj punkt pośredni", use_container_width=True):
+            st.session_state.dynamic_via_count += 1
+            st.rerun()
+        if st.session_state.dynamic_via_count > 0 and col_btn2.button("Usuń wszystkie przystanki", use_container_width=True):
+            st.session_state.dynamic_via_count = 0
+            st.rerun()
 
-            def get_nearest_node(lon, lat, nodes_list):
-                target_x, target_y = transformer_to_metric.transform(lon, lat)
-                best_node = None
-                min_dist = float('inf')
-                for node in nodes_list:
-                    nx_x, nx_y = node
-                    dist = ((nx_x - target_x)**2 + (nx_y - target_y)**2)**0.5
-                    if dist < min_dist: 
-                        min_dist = dist
-                        best_node = node
-                return best_node
+        end_name = st.selectbox("Punkt końcowy (Koniec)", options=list(miejsca_docelowe_wgs.keys()), index=0)
 
-            for nazwa, coords in miejsca_startowe_wgs.items():
-                pozycje_startowe[nazwa] = get_nearest_node(coords[0], coords[1], nodes_list)
+        if st.button("Wyznacz trasę", use_container_width=True):
+            with st.spinner("Obliczanie optymalnego połączenia przez serwer..."):
+                # Zbieranie surowych współrzędnych [lon, lat]
+                nodes_sequence = [miejsca_startowe_wgs[start_name]]
+                for v_name in chosen_via_names:
+                    nodes_sequence.append(miejsca_docelowe_wgs[v_name])
+                nodes_sequence.append(miejsca_docelowe_wgs[end_name])
                 
-            for nazwa, coords in miejsca_docelowe_wgs.items():
-                pozycje_docelowe[nazwa] = get_nearest_node(coords[0], coords[1], nodes_list)
-
-            for i, node in enumerate(nodes_list):
-                nx_x, nx_y = node
-                lon, lat = transformer_to_wgs.transform(nx_x, nx_y)
-                nazwa_surowa = f"Węzeł {i} (Lon: {lon:.4f}, Lat: {lat:.4f})"
-                pozycje_startowe[nazwa_surowa] = node
-                pozycje_docelowe[nazwa_surowa] = node
-
-            # --- GENEROWANIE DYNAMICZNEGO FORMULARZA ---
-            st.markdown("#### Ustal plan trasy:")
-            
-            start_name = st.selectbox("Punkt początkowy (Start)", options=list(pozycje_startowe.keys()), index=0)
-            
-            chosen_via_names = []
-            for i in range(st.session_state.dynamic_via_count):
-                col_v1, col_v2 = st.columns([5, 1])
-                via_name = col_v1.selectbox(f"Przystanek po drodze {i+1}", options=list(pozycje_docelowe.keys()), key=f"via_field_{i}")
-                chosen_via_names.append(via_name)
-                if col_v2.button("Usuń", key=f"del_field_{i}", help="Usuń ten przystanek"):
-                    st.session_state.dynamic_via_count -= 1
-                    st.rerun()
-
-            col_btn1, col_btn2 = st.columns(2)
-            if col_btn1.button("Dodaj punkt pośredni", use_container_width=True):
-                st.session_state.dynamic_via_count += 1
-                st.rerun()
-            if st.session_state.dynamic_via_count > 0 and col_btn2.button("Usuń wszystkie przystanki", use_container_width=True):
-                st.session_state.dynamic_via_count = 0
-                st.rerun()
-
-            end_name = st.selectbox("Punkt końcowy (Koniec)", options=list(pozycje_docelowe.keys()), index=0)
-
-            if st.button("Wyznacz trasę", use_container_width=True):
-                with st.spinner("Obliczanie optymalnego połączenia wielopunktowego..."):
-                    try:
-                        nodes_sequence = [pozycje_startowe[start_name]]
-                        for v_name in chosen_via_names:
-                            nodes_sequence.append(pozycje_docelowe[v_name])
-                        nodes_sequence.append(pozycje_docelowe[end_name])
-                        
-                        st.session_state.route_data = get_route_geojson(trail_graph, nodes_sequence)
+                # Przygotowanie danych do wysłania do API
+                payload = {"nodes_sequence": nodes_sequence}
+                api_url = f"{settings.backend_url}/routing/calculate" 
+                
+                try:
+                    response = requests.post(api_url, json=payload)
+                    if response.status_code == 200:
+                        st.session_state.route_data = response.json()
                         st.session_state.route_data["stop_names"] = [start_name] + chosen_via_names + [end_name]
                         
                         dist = st.session_state.route_data["distance_km"]
                         czas = st.session_state.route_data["time_min"]
                         st.success(f"Trasa wyznaczona! Liczba punktów: **{len(nodes_sequence)}**, Długość: **{dist:.2f} km**, Szacowany czas: **{czas:.0f} min**.")
-                    except nx.NetworkXNoPath:
+                    elif response.status_code == 404:
                         st.error("Brak fizycznego połączenia szlakami pomiędzy wybranymi punktami.")
-                    except Exception as e:
-                        st.error(f"Błąd routingu: {e}")
+                    else:
+                        st.error(f"Błąd API: {response.text}")
+                except Exception as e:
+                    st.error(f"Błąd komunikacji z backendem: {e}")
 
     # --- RENDEROWANIE MAPY ---
     col1, col2 = st.columns([3, 1])
@@ -488,7 +451,6 @@ def main() -> None:
     }
 </style>
 """, unsafe_allow_html=True)
-
 
     render_map_view()
 

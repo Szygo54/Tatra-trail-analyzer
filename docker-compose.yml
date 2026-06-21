@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
 
   # --- Baza danych: PostGIS + pgSTAC ---
@@ -70,8 +72,13 @@ services:
       - "8005:8000"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      TIPG_URL: "http://tipg:8083"
+      # UWAGA: Zmień 'nazwa_twojego_pliku_nmt.tif' na dokładną nazwę pliku, który masz w folderze ./data
+      STAC_API_URL: http://stac-api:8080
+      NMT_URL: "http://titiler:8082/cog/nazwa_twojego_pliku_nmt.tif"
     volumes:
       - ./backend/src:/app/src
+      - ./data:/data
     depends_on:
       db:
         condition: service_healthy
