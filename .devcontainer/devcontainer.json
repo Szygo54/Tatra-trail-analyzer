@@ -1,16 +1,17 @@
 {
-    "name": "Tatra Trail Analyzer",
-
-    "dockerComposeFile": [
-        "../docker-compose.yml",
-        "docker-compose.yml"
-    ],
-
-    "service": "frontend",
-
-    "workspaceFolder": "/app",
-
-    "features": {
-        "ghcr.io/devcontainers/features/python:1": {}
-    }
-}
+	"name": "Tatra-Trail-Workspace",
+	"dockerComposeFile": "../docker-compose.yml",
+	"service": "backend",
+	"workspaceFolder": "/workspaces/python1-project-kodki",
+	"remoteUser": "root",
+	"customizations": {
+		"vscode": {
+			"settings": {
+				"python.defaultInterpreterPath": "/app/.venv/bin/python"
+			},
+			"extensions": [
+				"ms-python.python",
+				"ms-python.vscode-pylance"
+			]
+		}
+	}
