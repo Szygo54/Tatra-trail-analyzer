@@ -1,17 +1,17 @@
 {
-	"name": "Tatra-Trail-Workspace",
-	"dockerComposeFile": "../docker-compose.yml",
-	"service": "backend",
-	"workspaceFolder": "/workspaces/python1-project-kodki",
-	"remoteUser": "root",
-	"customizations": {
-		"vscode": {
-			"settings": {
-				"python.defaultInterpreterPath": "/app/.venv/bin/python"
-			},
-			"extensions": [
-				"ms-python.python",
-				"ms-python.vscode-pylance"
-			]
-		}
-	}
+    "name": "Tatra Trail",
+    "dockerComposeFile": [
+        "../docker-compose.yml",
+        "docker-compose.yml"
+    ],
+    "service": "frontend",
+    "workspaceFolder": "/workspace/python1-project-kodki",
+    "remoteUser": "root",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python"
+            ]
+        }
+    }
+}
