@@ -6,7 +6,7 @@ Interaktywna aplikacja geoinformatyczna zaprojektowana z myślą o turystach odw
 
 ## Główne Funkcjonalności
 
-* **Routing i Wyznaczanie Trasy:** Użytkownik wybiera punkt początkowy i końcowy (z listy znanych miejsc lub węzłów), a aplikacja automatycznie wyznacza najszybszą trasę, biorąc pod uwagę ukształtowanie terenu.
+* **Routing i Wyznaczanie Trasy:** Użytkownik wybiera punkt początkowy, końcowy jak i pośrednie, a aplikacja automatycznie wyznacza najszybszą trasę, biorąc pod uwagę ukształtowanie terenu.
 * **Kolorystyczna Analiza Stromości:** Dynamiczne kolorowanie wyznaczonego szlaku na mapie 3D. Odcienie płynnie zmieniają się od zielonego (odcinki płaskie/łagodne), przez żółty, aż do czerwonego (bardzo strome i wymagające podejścia powyżej 30 stopni).
 * **Interaktywny Profil Wysokościowy:** Aplikacja generuje szczegółowy, responsywny wykres obszarowy (oparty na bibliotece Altair) przedstawiający profil wysokościowy na całej długości wybranej trasy, co ułatwia ocenę trudności wyprawy.
 
