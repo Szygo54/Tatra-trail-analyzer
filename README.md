@@ -1,66 +1,82 @@
-# Programowanie Aplikacji Geoinformatycznych - Szablon Projektu
+# Tatra Trail Analyzer - Bezpieczna Nawigacja Górska
 
-Gotowy do uruchomienia szablon aplikacji geoinformatycznej oparty na otwartych technologiach.
-Studenci rozwijaja projekt, podmieniajac dane przykladowe na wlasne i rozszerzajac kod.
+Interaktywna aplikacja geoinformatyczna zaprojektowana z myślą o turystach odwiedzających Tatrzański Park Narodowy (po stronie polskiej i słowackiej). Głównym celem projektu jest wspomaganie planowania wędrówek poprzez analizę przewyższeń oraz wizualizację stromości poszczególnych odcinków szlaku.
+
+**Autorzy:** Amelia Mikulska, Szymon Piecuch, Geoinformatyka (AGH)
+
+## Główne Funkcjonalności
+
+* **Routing i Wyznaczanie Trasy:** Użytkownik wybiera punkt początkowy, końcowy jak i pośrednie, a aplikacja automatycznie wyznacza najszybszą trasę, biorąc pod uwagę ukształtowanie terenu.
+* **Kolorystyczna Analiza Stromości:** Dynamiczne kolorowanie wyznaczonego szlaku na mapie 3D. Odcienie płynnie zmieniają się od zielonego (odcinki płaskie/łagodne), przez żółty, aż do czerwonego (bardzo strome i wymagające podejścia powyżej 30 stopni).
+* **Interaktywny Profil Wysokościowy:** Aplikacja generuje szczegółowy, responsywny wykres obszarowy (oparty na bibliotece Altair) przedstawiający profil wysokościowy na całej długości wybranej trasy, co ułatwia ocenę trudności wyprawy.
+
+## Wykorzystane Dane
+
+* **Dane Wektorowe (OpenStreetMap)**: Pobrane i przetworzone dane dotyczące przebiegu szlaków turystycznych (LineString), lokalizacji schronisk górskich (Point) oraz wyselekcjonowanych szczytów górskich (przefiltrowanych po wybitności i wysokości). Dane te są przechowywane w bazie PostGIS.
+* **Dane Rastrowe:** Dane Rastrowe (NMT i DEM): Numeryczny Model Terenu serwowany jako pliki Cloud Optimized GeoTIFF (COG) i katalogowany za pomocą specyfikacji STAC. Dodatkowo, do natywnego renderowania trójwymiarowego widoku mapy (Teren 3D i Hillshade) wykorzystywany jest zewnętrzny globalny model AWS Terrarium.
+
+## Logika analityczna
+
+Za płynnym działaniem aplikacji kryje się złożony proces przetwarzania danych przestrzennych:
+
+1. **Szlaki jako Grafy Matematyczne:** Pobrane z bazy odcinki szlaków nie są traktowane tylko jako linie na mapie. Za pomocą bibliotek `momepy` i `NetworkX` sieć szlaków jest konwertowana na **graf topologiczny**. Skrzyżowania i charakterystyczne punkty stają się "węzłami" (nodes), a łączące je ścieżki "krawędziami" (edges).
+2. **Próbkowanie Modelu Wysokościowego (NMT):** Aby trasa "rozumiała" góry, aplikacja odpytuje raster wysokościowy (NMT) za pomocą biblioteki `rasterio`. Każdy węzeł w grafie otrzymuje swoją dokładną współrzędną `Z` (wysokość m n.p.m.). Na tej podstawie precyzyjnie wyliczane jest nachylenie każdego, nawet najmniejszego odcinka szlaku.
+3. **Inteligentny Routing (Funkcja Toblera):** Szukanie trasy odbywa się za pomocą algorytmu Dijkstry, ale tzw. "kosztem" przejścia nie jest sama odległość w metrach, lecz **czas**. Algorytm wykorzystuje matematyczną **Funkcję Toblera (Tobler's hiking function)**, która na podstawie różnicy wysokości i dystansu oblicza, jak bardzo nachylenie terenu spowolni turystę. Dzięki temu wyznaczana trasa jest najbardziej optymalna czasowo, a niekoniecznie najkrótsza fizycznie.
+4. **Wykresy:** Po znalezieniu trasy, aplikacja zbiera przewyższenia węzeł po węźle. Wynik jest czyszczony z anomalii i szumów, a następnie przekazywany do modułu analitycznego, który rysuje elegancki profil wysokościowy dystans vs m n.p.m.
+
 
 ## Technologie
 
-| Technologia | Rola |
-|-------------|------|
-| **FastAPI** | REST API backendu |
-| **PostGIS** | Baza danych przestrzennych (dane wektorowe) |
-| **pgSTAC** | Rozszerzenie PostgreSQL do katalogu STAC |
-| **stac-fastapi** | Serwer STAC API (OGC STAC 1.0) |
-| **TiTiler** | Serwowanie kafli rastrowych z plikow COG |
-| **tipg** | Serwowanie kafli wektorowych MVT z PostGIS |
-| **Streamlit** | Interfejs uzytkownika z mapa MapLibre GL |
-| **Docker + UV** | Konteneryzacja i zarzadzanie srodowiskiem Python |
+| Technologia | Rola w projekcie |
+|-------------|------------------|
+| **Streamlit** | Główny interfejs analityczny; interaktywne wykresy (`Altair`) i mapa 3D oparta na bibliotece `MapLibre GL JS` |
+| **NetworkX & momepy** | Silnik routingu, budowa i analiza grafów przestrzennych na podstawie geometrii szlaków |
+| **FastAPI** | REST API obsługujące backendową logikę przestrzenną |
+| **PostGIS** | Relacyjna baza danych przestrzennych (dane wektorowe) |
+| **pgSTAC & stac-fastapi**| Przechowywanie metadanych i obsługa zapytań przestrzenno-czasowych (STAC API) dla danych rastrowych |
+| **TiTiler** | Serwer kafelkowy w locie renderujący dane z plików COG (NMT, spadki) oraz wykonujący analitykę zonalną |
+| **tipg** | Automatyczne serwowanie szybkich kafli wektorowych (MVT) prosto z tabel PostGIS |
+| **Docker + UV** | Konteneryzacja całego środowiska i zarządzanie pakietami Pythona |
 
-## Architektura
+## Architektura Systemu
 
-```
-Przegladarka
+```text
+Przeglądarka (Użytkownik)
     |
     +-- MapLibre JS (kafle MVT) --> tipg :8083 --> PostGIS
-    +-- MapLibre JS (kafle XYZ) --> TiTiler :8082 --> COG (URL)
+    +-- MapLibre JS (kafle XYZ) --> TiTiler :8082 --> COG (URL ze STAC)
     |
-Streamlit :8501
+Streamlit :8501 (UI & Grafy & Routing)
     |
-    +-- httpx --> FastAPI :8000 --> PostGIS
-    +-- httpx --> STAC API :8080 --> PostGIS (pgSTAC)
+    +-- httpx (logika) --> FastAPI :8000 --> PostGIS
+    +-- httpx (zonal stats) --> TiTiler :8082
+    +-- httpx (wyszukiwanie) --> STAC API :8080 --> PostGIS (pgSTAC)
 ```
 
-## Wymagania
-
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [Make](https://www.gnu.org/software/make/) (Windows: `choco install make` lub Git Bash)
-
-## Szybki start
-
+## Start Aplikacji
+Uruchomienie kompletnego środowiska odbywa się za pomocą przygotowanych komend:
 ```bash
-# 1. Sklonuj repozytorium
-git clone <url>
+# 1. Sklonuj repozytorium i przejdź do katalogu projektu
+git clone <url_repozytorium>
 cd python1-project
 
 # 2. Skopiuj plik konfiguracyjny
 cp .env.example .env
 
-# 3. Zbuduj i uruchom serwisy
+# 3. Zbuduj i uruchom serwisy w tle
 make build
 make up
 
-# 4. Poczekaj ~30 sekund, sprawdz status
+# 4. Poczekaj ~30 sekund (skrypt db-init ładuje dane wektorowe i STAC), sprawdź status
 make ps
 
-# 5. Otworz aplikacje
-# Streamlit:  http://localhost:8505
-# FastAPI:    http://localhost:8005/docs
-# STAC API:   http://localhost:8080
-# TiTiler:    http://localhost:8082/docs
-# tipg:       http://localhost:8083
+# 5. Otwórz poszczególne panele w przeglądarce:
+# Streamlit (UI):     http://localhost:8505
+# FastAPI (Logika):   http://localhost:8005/docs
+# STAC API:           http://localhost:8080
+# TiTiler:            http://localhost:8082/docs
+# tipg:               http://localhost:8083
 ```
-
-> **Uwaga:** Serwis `db-init` zaladuje dane przykladowe przy pierwszym uruchomieniu i zakonczy sie automatycznie (status `Exited 0`).
 
 ## Dostepne komendy Make
 
@@ -121,102 +137,4 @@ python1-project/
 +- tipg/                       # tipg - serwer kafli wektorowych
     |- Dockerfile
     +- pyproject.toml
-```
-
-## Jak rozszerzyc projekt
-
-### 1. Podmien dane
-
-Edytuj lub zastap pliki w `data/`:
-- `sample_features.geojson` - twoje dane wektorowe (GeoJSON)
-- `stac_collection.json` - definicja kolekcji STAC
-- `stac_items.json` - linki do twoich plikow COG
-
-Zmodyfikuj `scripts/ingest_data.py` - klasa `DataIngester`:
-- `_setup_tables()` - schemat tabel
-- `_load_vector_data()` - ladowanie danych wektorowych
-- `_load_stac_catalog()` - ladowanie katalogu STAC
-
-Przeladuj dane:
-```bash
-make reset   # usuwa baze
-make up      # uruchamia ponownie z nowa baza i odswiezonym db-init
-```
-
-### 2. Dodaj nowy endpoint w FastAPI
-
-Stwórz plik `backend/src/app/routers/moj_router.py`:
-
-```python
-from fastapi import APIRouter, Depends
-from ..database import Database
-from ..dependencies import get_db
-
-router = APIRouter()
-
-@router.get("/moje-dane")
-async def get_moje_dane(db: Database = Depends(get_db)) -> list:
-    rows = await db.fetch("SELECT * FROM app.moja_tabela")
-    return [dict(row) for row in rows]
-```
-
-Zarejestruj router w `backend/src/app/main.py`:
-```python
-from .routers import moj_router
-app.include_router(moj_router.router, prefix="/moje-dane", tags=["moje-dane"])
-```
-
-Dzieki `--reload` zmiany sa widoczne natychmiast (bez przebudowy obrazu).
-
-### 3. Rozszerz mape w Streamlit
-
-Edytuj `frontend/src/app.py`. Przyklad dodania nowej warstwy wektorowej:
-
-```python
-m.add_source("moja-warstwa", VectorTileSource(
-    tiles=[f"{settings.public_tipg_url}/collections/app.moja_tabela/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}"]
-))
-m.add_layer(Layer(
-    type=LayerType.FILL,
-    id="moja-warstwa-fill",
-    source="moja-warstwa",
-    source_layer="default",  # tipg zawsze uzywa nazwy "default" w MVT
-    paint={"fill-color": "#4264fb", "fill-opacity": 0.5},
-))
-```
-
-## Serwisy - szczegoly
-
-### PostGIS + pgSTAC (`:5432`)
-Baza danych PostgreSQL z rozszerzeniami PostGIS (dane przestrzenne) i pgSTAC (katalog STAC).
-Schemat `app` przechowuje dane aplikacji. Schemat `pgstac` - dane katalogu STAC.
-
-### STAC API (`:8080`)
-Implementacja OGC STAC API 1.0. Endpointy:
-- `GET /collections` - lista kolekcji
-- `GET /collections/{id}/items` - lista itemow
-- `POST /search` - wyszukiwanie przestrzenne i temporalne
-
-### TiTiler (`:8082`)
-Dynamiczny serwer kafli rastrowych dla plikow Cloud Optimized GeoTIFF (COG).
-Przyklady: `/cog/info?url=...`, `/cog/tiles/{z}/{x}/{y}?url=...`
-
-### tipg (`:8083`)
-Serwer kafli wektorowych MVT bezposrednio z tabel PostGIS (schemat `app`).
-Endpointy OGC API Features + Tiles. Tabele sa odkrywane automatycznie.
-
-### FastAPI (`:8000`)
-Backend REST API z automatyczna dokumentacja Swagger UI pod `/docs`.
-
-### Streamlit (`:8501`)
-Frontend z mapa MapLibre GL, przegladarka STAC i informacje o projekcie.
-
-## Zmienne srodowiskowe
-
-Plik `.env` (skopiowany z `.env.example`):
-
-```
-POSTGRES_USER=geoapp      # uzytkownik bazy danych
-POSTGRES_PASSWORD=geoapp  # haslo
-POSTGRES_DB=geoapp        # nazwa bazy
 ```

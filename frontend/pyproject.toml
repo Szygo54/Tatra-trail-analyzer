@@ -7,4 +7,10 @@ dependencies = [
     "maplibre",
     "httpx",
     "pydantic-settings",
+    "geopandas",
+    "momepy",
+    "networkx",
+    "rasterio",
+    "pyproj",
+    "requests"
 ]

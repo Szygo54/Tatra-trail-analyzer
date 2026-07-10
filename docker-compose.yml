@@ -44,6 +44,8 @@ services:
       GDAL_HTTP_MERGE_CONSECUTIVE_RANGES: YES
       GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
       CPL_VSIL_CURL_ALLOWED_EXTENSIONS: .tif,.TIF,.tiff
+    volumes:
+      - ./data:/data
 
   # --- Serwer kafli wektorowych (MVT) ---
   tipg:
@@ -68,11 +70,18 @@ services:
       - "8005:8000"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      TIPG_URL: "http://tipg:8083"
+      STAC_API_URL: http://stac-api:8080
     volumes:
       - ./backend/src:/app/src
+      - ./data:/data
     depends_on:
       db:
         condition: service_healthy
+      stac-api:
+        condition: service_started
+      tipg:
+        condition: service_started
 
   # --- Frontend Streamlit ---
   frontend:
@@ -86,13 +95,15 @@ services:
       PUBLIC_TIPG_URL: http://localhost:8083
     volumes:
       - ./frontend/src:/app/src
+      - /app/.venv
+      - ./data:/data
     depends_on:
       - backend
       - stac-api
       - titiler
       - tipg
 
-  # --- Jednorazowe zaladowanie danych (uruchamia sie raz przy starcie) ---
+  # --- Jednorazowe zaladowanie danych ---
   db-init:
     build: ./scripts
     environment:
